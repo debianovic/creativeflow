@@ -105,10 +105,10 @@ export function FeedbackWorkspace({ asset, role, authorName }: { asset: Asset; r
   const task = asset.taskId ? data.tasks.find((t) => t.id === asset.taskId) : undefined;
 
   return (
-    <div className="hairline grid min-h-[640px] grid-cols-1 border lg:h-[calc(100dvh-210px)] lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="card grid grid-cols-1 overflow-hidden lg:h-[calc(100dvh-190px)] lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_380px]">
       {/* Viewer */}
       <div className="flex min-h-[380px] min-w-0 flex-col">
-        <div className="hairline flex h-11 shrink-0 items-center gap-2 border-b bg-white px-3 dark:bg-neutral-900">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 p-3">
           <Segmented value={versionId} onChange={setVersionId} options={versions.map((v) => ({ value: v.id, label: v.label }))} className="[&_span]:!inline" />
           <span className="num hidden truncate pl-2 text-[11.5px] text-neutral-500 sm:inline">{version.notes}</span>
           <div className="ml-auto flex items-center gap-2">
@@ -127,7 +127,7 @@ export function FeedbackWorkspace({ asset, role, authorName }: { asset: Asset; r
             )}
           </div>
         </div>
-        <div className="min-h-0 flex-1">
+        <div className="mx-3 mb-3 min-h-[260px] flex-1 overflow-hidden rounded-2xl sm:min-h-[360px] lg:min-h-0">
           {asset.kind === 'video' ? (
             <VideoReview
               ref={player}
@@ -164,8 +164,8 @@ export function FeedbackWorkspace({ asset, role, authorName }: { asset: Asset; r
       </div>
 
       {/* Comments */}
-      <aside className="hairline flex min-h-[420px] flex-col border-t bg-white lg:min-h-0 lg:border-t-0 lg:border-l dark:bg-neutral-900/60">
-        <div className="hairline flex h-11 shrink-0 items-center gap-2 border-b px-4">
+      <aside className="flex min-h-[420px] flex-col border-t border-line lg:min-h-0 lg:border-t-0 lg:border-l">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4">
           <p className="eyebrow">Feedback</p>
           <span className="num text-[12px] text-neutral-500">{openCount} open</span>
           <Segmented
@@ -226,8 +226,8 @@ export function FeedbackWorkspace({ asset, role, authorName }: { asset: Asset; r
         </ul>
 
         {/* Composer */}
-        <div className="hairline shrink-0 border-t p-3">
-          <div className={cn('hairline border bg-white focus-within:border-accent dark:bg-neutral-950', internal && role === 'studio' && 'border-amber-500/50')}>
+        <div className="shrink-0 border-t border-line p-3">
+          <div className={cn('rounded-2xl border border-line bg-card-2 focus-within:border-accent', internal && role === 'studio' && 'border-lemon-ink/50')}>
             <div className="flex flex-wrap items-center gap-1.5 px-2.5 pt-2">
               {asset.kind === 'video' && (
                 <button

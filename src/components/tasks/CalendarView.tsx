@@ -5,7 +5,7 @@ import { useLookups } from '@/hooks/useDerived';
 import { useStudio } from '@/store/studio';
 import { useUi } from '@/store/ui';
 import { useToast } from '@/store/toast';
-import { Button, IconButton, Segmented } from '@/components/ui';
+import { Avatar, Button, IconButton, Segmented } from '@/components/ui';
 import { STAGE_BY_ID } from '@/lib/constants';
 import { addDays, cn, parseISODate, toISODate } from '@/lib/utils';
 
@@ -27,12 +27,12 @@ export function CalendarView({ tasks, projectId }: { tasks: Task[]; projectId?: 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="mr-2 text-[17px] font-semibold tracking-tight">{title}</h2>
+        <h2 className="mr-auto text-[19px] font-bold tracking-tight md:mr-2">{title}</h2>
         <IconButton icon={ChevronLeft} label="Previous" onClick={() => shift(-1)} />
         <IconButton icon={ChevronRight} label="Next" onClick={() => shift(1)} />
         <Button size="sm" onClick={() => setCursor(new Date())}>Today</Button>
         <Segmented
-          className="ml-auto"
+          className="ml-auto max-md:hidden"
           value={mode}
           onChange={setMode}
           options={[
@@ -41,7 +41,12 @@ export function CalendarView({ tasks, projectId }: { tasks: Task[]; projectId?: 
           ]}
         />
       </div>
-      {mode === 'month' ? <Month tasks={tasks} cursor={cursor} projectId={projectId} /> : <Timeline tasks={tasks} cursor={cursor} />}
+      <div className="md:hidden">
+        <CompactMonth tasks={tasks} cursor={cursor} />
+      </div>
+      <div className="hidden md:block">
+        {mode === 'month' ? <Month tasks={tasks} cursor={cursor} projectId={projectId} /> : <Timeline tasks={tasks} cursor={cursor} />}
+      </div>
     </div>
   );
 }
@@ -77,7 +82,7 @@ function Month({ tasks, cursor, projectId }: { tasks: Task[]; cursor: Date; proj
   };
 
   return (
-    <div className="hairline surface -mx-4 overflow-x-auto border-y sm:mx-0 sm:border">
+    <div className="card overflow-x-auto">
       <div className="min-w-[760px]">
         <div className="hairline grid grid-cols-7 border-b">
           {WEEKDAYS.map((d) => (
@@ -109,14 +114,14 @@ function Month({ tasks, cursor, projectId }: { tasks: Task[]; cursor: Date; proj
                   'hairline group relative min-h-[112px] border-r border-b p-1.5 transition-colors [&:nth-child(7n)]:border-r-0',
                   !inMonth && 'bg-neutral-50/70 dark:bg-neutral-950/60',
                   weekend && inMonth && 'bg-neutral-50/40 dark:bg-neutral-900/30',
-                  over === iso && 'bg-accent/[0.07] outline outline-1 -outline-offset-1 outline-accent',
+                  over === iso && 'bg-lav',
                 )}
               >
                 <div className="mb-1 flex items-center justify-between px-0.5">
                   <span
                     className={cn(
                       'num flex h-5 min-w-5 items-center justify-center text-[11.5px]',
-                      isToday ? 'bg-accent px-1 font-semibold text-white' : inMonth ? 'text-neutral-700 dark:text-neutral-300' : 'text-neutral-400 dark:text-neutral-600',
+                      isToday ? 'rounded-full bg-accent px-1.5 font-semibold text-white' : inMonth ? 'text-neutral-700 dark:text-neutral-300' : 'text-neutral-400 dark:text-neutral-600',
                     )}
                   >
                     {d.getDate()}
@@ -139,7 +144,7 @@ function Month({ tasks, cursor, projectId }: { tasks: Task[]; cursor: Date; proj
                         onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)}
                         onClick={() => openTask(t.id)}
                         className={cn(
-                          'flex w-full items-center gap-1.5 truncate border-l-2 bg-neutral-100 px-1.5 py-[3px] text-left text-[11.5px] hover:bg-neutral-200 dark:bg-neutral-800/80 dark:hover:bg-neutral-800',
+                          'flex w-full items-center gap-1.5 truncate rounded-lg border-l-[3px] bg-card-2 px-2 py-1 text-left text-[11.5px] font-medium hover:bg-lav',
                           t.stage === 'approved' && 'text-neutral-400 line-through decoration-neutral-400/60',
                         )}
                         style={{ borderLeftColor: c?.accent }}
@@ -178,7 +183,7 @@ function Timeline({ tasks, cursor }: { tasks: Task[]; cursor: Date }) {
   }, [tasks, cursor, projects]);
 
   return (
-    <div className="hairline surface -mx-4 overflow-x-auto border-y sm:mx-0 sm:border">
+    <div className="card overflow-x-auto">
       <div className="min-w-[1000px]">
         <div className="hairline flex border-b">
           <div className="hairline w-[220px] shrink-0 border-r px-3 py-2"><span className="eyebrow">Project / task</span></div>
@@ -232,6 +237,75 @@ function Timeline({ tasks, cursor }: { tasks: Task[]; cursor: Date }) {
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/** Phone calendar: compact month with busy-day dots + agenda for the picked day. */
+function CompactMonth({ tasks, cursor }: { tasks: Task[]; cursor: Date }) {
+  const { openTask, openComposer } = useUi();
+  const { projects, clients, members } = useLookups();
+  const [sel, setSel] = useState(() => toISODate(new Date()));
+  const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+  const start = mondayOf(first);
+  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i)).filter((d, i) => i < 35 || d.getMonth() === cursor.getMonth());
+  const busy = new Map<string, number>();
+  tasks.forEach((t) => busy.set(t.dueDate, (busy.get(t.dueDate) ?? 0) + 1));
+  const todayIso = toISODate(new Date());
+  const list = tasks.filter((t) => t.dueDate === sel).sort((a, b) => a.position - b.position);
+  return (
+    <div className="space-y-5">
+      <div className="card p-4">
+        <div className="mb-2 grid grid-cols-7 text-center text-[12px] font-medium text-ink-3">
+          {WEEKDAYS.map((w) => <span key={w}>{w.slice(0, 2)}</span>)}
+        </div>
+        <div className="grid grid-cols-7 gap-y-1">
+          {days.map((d) => {
+            const iso = toISODate(d);
+            const n = busy.get(iso) ?? 0;
+            const on = iso === sel;
+            const inMonth = d.getMonth() === cursor.getMonth();
+            return (
+              <button key={iso} onClick={() => setSel(iso)} className="flex flex-col items-center py-1">
+                <span
+                  className={cn(
+                    'num flex size-10 items-center justify-center rounded-full text-[15px] font-semibold transition-colors',
+                    on ? 'bg-pill text-pill-ink' : iso === todayIso ? 'text-accent' : inMonth ? 'text-ink' : 'text-ink-3/60',
+                  )}
+                >
+                  {d.getDate()}
+                </span>
+                <span className={cn('mt-0.5 size-1 rounded-full', n ? (n > 1 ? 'bg-rose-ink' : 'bg-accent') : 'bg-transparent')} />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div>
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-[19px] font-bold tracking-tight">{sel === todayIso ? "Today's tasks" : parseISODate(sel).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</h3>
+          <button onClick={() => openComposer({ dueDate: sel })} className="flex size-10 items-center justify-center rounded-2xl bg-accent text-white shadow-[0_10px_20px_-10px_rgba(99,102,241,0.9)]" aria-label="Add task on this day">
+            <span className="text-[22px] leading-none">+</span>
+          </button>
+        </div>
+        <div className="card divide-y divide-line overflow-hidden">
+          {list.length === 0 && <p className="px-5 py-10 text-center text-[13.5px] text-ink-3">Nothing due on this day.</p>}
+          {list.map((t) => {
+            const c = clients.get(projects.get(t.projectId)?.clientId ?? '');
+            return (
+              <button key={t.id} onClick={() => openTask(t.id)} className="flex w-full items-start gap-3.5 px-4 py-3.5 text-left active:bg-card-2">
+                <span className="mt-1.5 size-3 shrink-0 rounded-full border-[3px]" style={{ borderColor: c?.accent }} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12px] text-ink-3">{STAGE_BY_ID[t.stage].label}</span>
+                  <span className="block text-[14.5px] font-semibold">{t.title}</span>
+                  <span className="mt-0.5 block text-[12.5px] text-ink-3">{c?.company}</span>
+                </span>
+                <Avatar member={members.get(t.assigneeId ?? '')} size="xs" />
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { useStudio } from '@/store/studio';
 import { useToast } from '@/store/toast';
 import { useLookups, usePackageFinance } from '@/hooks/useDerived';
 import { CHANNEL_LABEL, stageProgress } from '@/lib/constants';
-import { Button, Panel, Progress, Skeleton } from '@/components/ui';
+import { Button, Panel, Progress, Skeleton, StatTile } from '@/components/ui';
 import { cn, fmtDate, fmtDateTime, fmtMinutes, fmtMoney, sum, uid } from '@/lib/utils';
 import { portalUrl } from './Deliverables';
 import { useClientStats } from './Clients';
@@ -48,10 +48,10 @@ export default function ClientDetail() {
         <ArrowLeft className="size-3.5" /> Clients
       </Link>
 
-      <header className="hairline flex flex-col gap-5 border-b pb-6 lg:flex-row lg:items-end">
-        <span className="flex size-16 shrink-0 items-center justify-center text-[26px] font-semibold text-white" style={{ background: client.accent }}>{client.company[0]}</span>
+      <header className="flex flex-col gap-5 lg:flex-row lg:items-end">
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-[22px] text-[26px] font-bold text-white" style={{ background: client.accent }}>{client.company[0]}</span>
         <div className="min-w-0 flex-1">
-          <p className="eyebrow mb-1.5">05 — Client · {client.status} · since {fmtDate(client.createdAt.slice(0, 10), { month: 'short', year: 'numeric' })}</p>
+          <p className="eyebrow mb-1.5 capitalize">{client.status} · since {fmtDate(client.createdAt.slice(0, 10), { month: 'short', year: 'numeric' })}</p>
           <h1 className="text-[34px] leading-none font-semibold tracking-[-0.03em]">{client.company}</h1>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-neutral-500">
             <span>{client.name}</span>
@@ -77,20 +77,12 @@ export default function ClientDetail() {
         </div>
       </header>
 
-      <dl className="hairline grid grid-cols-2 border-y md:grid-cols-4 md:border">
-        {[
-          ['Active projects', String(s.active), `${s.total} lifetime`],
-          ['Revenue billed', fmtMoney(s.billed), 'paid milestones'],
-          ['Outstanding', fmtMoney(s.outstanding), `${pkgs.length} package${pkgs.length === 1 ? '' : 's'}`],
-          ['Hours tracked', fmtMinutes(hours), 'all projects'],
-        ].map(([l, v, sub], i) => (
-          <div key={l} className={cn('hairline p-4', i % 2 === 0 && 'border-r', i < 2 && 'border-b md:border-b-0', i === 1 && 'md:border-r', i === 2 && 'md:border-r')}>
-            <dt className="eyebrow mb-2">{l}</dt>
-            <dd className="num text-[24px] leading-none font-semibold tracking-tight">{v}</dd>
-            <dd className="mt-1 text-[11.5px] text-neutral-500">{sub}</dd>
-          </div>
-        ))}
-      </dl>
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <StatTile tone="lav" value={s.active} label="Active projects" sub={`${s.total} lifetime`} href="/work" />
+        <StatTile tone="mint" value={fmtMoney(s.billed, 'USD', true)} label="Revenue billed" sub="paid milestones" href="/packages" />
+        <StatTile tone="peach" value={fmtMoney(s.outstanding, 'USD', true)} label="Outstanding" sub={`${pkgs.length} package${pkgs.length === 1 ? '' : 's'}`} href="/packages" />
+        <StatTile tone="sky" value={fmtMinutes(hours)} label="Hours tracked" sub="all projects" href="/time" />
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
@@ -102,7 +94,7 @@ export default function ClientDetail() {
                 const prog = ts.length ? sum(ts, (t) => stageProgress(t.stage)) / ts.length : 0;
                 return (
                   <li key={p.id} className="hairline border-b last:border-b-0">
-                    <Link to={`/work?project=${p.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-900">
+                    <Link to={`/work?project=${p.id}`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-card-2">
                       <span className="num w-16 font-mono text-[11.5px] text-neutral-500">{p.code}</span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[13.5px] font-medium">{p.name}</p>
@@ -120,7 +112,7 @@ export default function ClientDetail() {
           <Panel title="Packages" action={<Link to="/packages" className="text-[12px] text-accent hover:underline">Open tracker</Link>}>
             {pkgs.length === 0 && <p className="p-6 text-[13px] text-neutral-500">No packages.</p>}
             {pkgs.map(({ pkg, paid, progress }) => (
-              <div key={pkg.id} className="hairline flex items-center gap-4 border-b px-4 py-3 last:border-b-0">
+              <div key={pkg.id} className="flex items-center gap-4 border-t border-line px-5 py-3.5">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13.5px] font-medium">{pkg.name}</p>
                   <p className="num mt-0.5 text-[12px] text-neutral-500">{Math.round(progress * 100)}% delivered</p>
@@ -144,7 +136,7 @@ export default function ClientDetail() {
                     key={ch}
                     onClick={() => setChannel(ch)}
                     title={CHANNEL_LABEL[ch]}
-                    className={cn('hairline flex h-7 flex-1 items-center justify-center border', channel === ch ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900' : 'text-neutral-500 hover:border-neutral-400')}
+                    className={cn('flex h-10 flex-1 items-center justify-center rounded-full', channel === ch ? 'bg-pill text-pill-ink' : 'bg-card-2 text-ink-3 hover:text-ink')}
                   >
                     <I className="size-3.5" />
                   </button>
@@ -154,13 +146,13 @@ export default function ClientDetail() {
             <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={2} placeholder={`Log a ${CHANNEL_LABEL[channel].toLowerCase()}…`} className="field resize-none" />
             <Button size="sm" variant="primary" icon={Plus} className="mt-2 w-full" disabled={!summary.trim()}>Add to log</Button>
           </form>
-          <ol className="hairline relative ml-2 border-l">
+          <ol className="relative ml-3 border-l-2 border-line">
             {logs.length === 0 && <li className="pl-5 text-[12.5px] text-neutral-500">No history yet.</li>}
             {logs.map((l) => {
               const I = CHANNEL_ICON[l.channel] ?? Users;
               return (
                 <li key={l.id} className="relative pb-5 pl-6 last:pb-0">
-                  <span className="hairline absolute top-0 -left-[11px] flex size-[22px] items-center justify-center border bg-white dark:bg-neutral-950">
+                  <span className="absolute top-0 -left-[13px] flex size-[26px] items-center justify-center rounded-full bg-lav text-lav-ink">
                     <I className="size-3 text-neutral-500" />
                   </span>
                   <p className="num text-[11px] text-neutral-500">{CHANNEL_LABEL[l.channel]} · {fmtDateTime(l.createdAt)}</p>

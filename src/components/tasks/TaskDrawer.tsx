@@ -52,7 +52,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
 
   return (
     <>
-      <div className="hairline flex h-12 shrink-0 items-center gap-2 border-b px-4">
+      <div className="flex h-14 shrink-0 items-center gap-2 px-5">
         <span className="size-2" style={{ background: client?.accent }} />
         <span className="num font-mono text-[11.5px] text-neutral-500">{project?.code}</span>
         <span className="truncate text-[12px] text-neutral-500">· {client?.company}</span>
@@ -90,7 +90,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
         </div>
 
         {/* Properties */}
-        <dl className="hairline grid grid-cols-2 border-y text-[13px]">
+        <dl className="mx-5 mb-2 grid grid-cols-1 gap-2 text-[13.5px] sm:grid-cols-2">
           <Prop label="Stage">
             <select className="prop" value={task.stage} onChange={(e) => moveTask(task.id, e.target.value as Stage)}>
               {STAGES.map((s) => <option key={s.id} value={s.id}>{s.index} · {s.label}</option>)}
@@ -121,7 +121,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
         </dl>
 
         {/* Time */}
-        <section className="hairline border-b px-5 py-5">
+        <section className="mx-5 my-3 rounded-[22px] bg-card-2 p-5">
           <div className="mb-3 flex items-end justify-between gap-3">
             <div>
               <p className="eyebrow mb-1">Tracked vs. quoted</p>
@@ -145,7 +145,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
           <ManualLog onLog={(minutes, date, note, billable) => logTime({ taskId: task.id, memberId: me, minutes, startedAt: new Date(date + 'T12:00:00').toISOString(), note, billable, source: 'manual' })} />
 
           {entries.length > 0 && (
-            <ul className="hairline mt-4 border-t">
+            <ul className="mt-4 border-t border-line">
               {entries.slice(0, 8).map((e) => (
                 <li key={e.id} className="hairline group flex h-9 items-center gap-3 border-b text-[12.5px]">
                   <Avatar member={members.get(e.memberId)} size="xs" />
@@ -166,7 +166,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
 
         {/* Deliverables */}
         {assets.length > 0 && (
-          <section className="hairline border-b px-5 py-4">
+          <section className="px-5 py-4">
             <p className="eyebrow mb-2">Deliverables</p>
             <ul className="space-y-1">
               {assets.map((a) => {
@@ -175,7 +175,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
                 const open = data.comments.filter((c) => vs.some((v) => v.id === c.versionId) && !c.resolved).length;
                 return (
                   <li key={a.id}>
-                    <Link to={`/review/${a.id}`} onClick={onClose} className="hairline flex h-10 items-center gap-3 border px-3 text-[13px] hover:border-accent">
+                    <Link to={`/review/${a.id}`} onClick={onClose} className="flex h-12 items-center gap-3 rounded-2xl bg-card-2 px-4 text-[13.5px] font-medium hover:bg-lav">
                       <Clapperboard className="size-4 text-neutral-400" strokeWidth={1.75} />
                       <span className="flex-1 truncate">{a.title}</span>
                       {open > 0 && <span className="num text-[11.5px] text-accent">{open} open</span>}
@@ -221,8 +221,8 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
 
 function Prop({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="hairline flex h-11 items-center gap-3 border-b px-5 odd:border-r [&:nth-last-child(-n+2)]:border-b-0 [&_.prop]:w-full [&_.prop]:min-w-0 [&_.prop]:cursor-pointer [&_.prop]:bg-transparent [&_.prop]:text-[13px] [&_.prop]:outline-none [&_.prop:hover]:text-accent">
-      <dt className="eyebrow w-14 shrink-0">{label}</dt>
+    <div className="flex min-h-12 items-center gap-3 rounded-2xl bg-card-2 px-4 [&_.prop]:w-full [&_.prop]:min-w-0 [&_.prop]:cursor-pointer [&_.prop]:bg-transparent [&_.prop]:text-[13px] [&_.prop]:outline-none [&_.prop:hover]:text-accent">
+      <dt className="w-16 shrink-0 text-[12.5px] font-medium text-ink-3">{label}</dt>
       <dd className="min-w-0 flex-1">{children}</dd>
     </div>
   );
@@ -271,7 +271,7 @@ function ManualLog({ onLog }: { onLog: (minutes: number, date: string, note: str
     setOpen(false);
   };
   return (
-    <form onSubmit={submit} className="hairline animate-in mt-3 grid grid-cols-[1fr_64px_64px] gap-2 border p-3">
+    <form onSubmit={submit} className="animate-in mt-3 grid grid-cols-[1fr_64px_64px] gap-2 rounded-2xl bg-card p-3">
       <div>
         <Label>Date</Label>
         <input type="date" className="field num" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -315,7 +315,7 @@ export function CommentComposer({
     setBody('');
   };
   return (
-    <div className={cn('hairline mt-4 border bg-white focus-within:border-accent dark:bg-neutral-950', internal && allowInternal && 'border-amber-500/40')}>
+    <div className={cn('mt-4 rounded-2xl border border-line bg-card-2 focus-within:border-accent', internal && allowInternal && 'border-lemon-ink/40')}>
       <div className="flex items-start gap-2 px-3 pt-2.5">
         {prefix}
         <textarea

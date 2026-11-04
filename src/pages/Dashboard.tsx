@@ -1,215 +1,257 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
+import { Bell, CalendarDays, Clapperboard, Flag, MessageSquareQuote, Palette, PenTool, Sparkles, Wand2, type LucideIcon } from 'lucide-react';
+import type { Stage } from '@/types';
 import { useStudio } from '@/store/studio';
 import { useUi } from '@/store/ui';
 import { useLookups, usePackageFinance, useRevenueSeries } from '@/hooks/useDerived';
-import { STAGES } from '@/lib/constants';
-import { Avatar, Panel, PriorityFlag, Skeleton } from '@/components/ui';
-import { ColumnChart, LoadBar } from '@/components/charts/Charts';
-import { addDays, cn, daysUntil, dueLabel, fmtMoney, fmtTimecode, relTime, sum } from '@/lib/utils';
+import { STAGE_BY_ID, stageProgress } from '@/lib/constants';
+import { Avatar, Panel, Ring, Skeleton, StatTile, SectionTitle, stageTile } from '@/components/ui';
+import { BarsChart, LoadBar } from '@/components/charts/Charts';
+import { addDays, cn, daysUntil, dueLabel, fmtDate, fmtMoney, fmtTimecode, parseISODate, relTime, sum, toISODate } from '@/lib/utils';
+
+const STAGE_ICON: Record<Stage, LucideIcon> = {
+  briefing: Flag,
+  storyboard: PenTool,
+  production: Palette,
+  grading: Wand2,
+  review: Bell,
+  approved: Sparkles,
+};
 
 export default function Dashboard() {
   const { data, status, me } = useStudio();
   const { openTask } = useUi();
   const { members, projects, clients, tracked } = useLookups();
-  const revenue = useRevenueSeries(6);
+  const revenue = useRevenueSeries(7);
   const finance = usePackageFinance();
+  const [day, setDay] = useState(() => toISODate(new Date()));
+  const loading = status === 'loading';
 
   const m = useMemo(() => {
+    const open = data.tasks.filter((t) => t.stage !== 'approved' && projects.get(t.projectId)?.status !== 'delivered');
     const active = data.projects.filter((p) => p.status === 'active');
     const inReview = data.tasks.filter((t) => t.stage === 'review');
-    const openClientNotes = data.comments.filter((c) => c.authorRole === 'client' && !c.resolved && c.versionId);
+    const clientNotes = data.comments.filter((c) => c.authorRole === 'client' && !c.resolved && c.versionId);
     const thisMonth = revenue[revenue.length - 1]?.value ?? 0;
     const last3 = revenue.slice(-4, -1);
     const runRate = last3.length ? sum(last3, (r) => r.value) / last3.length : 0;
-    const weekAgo = addDays(new Date(), -7);
-    const weekMin = sum(data.time_entries.filter((e) => new Date(e.startedAt) >= weekAgo), (e) => e.minutes);
-    const capacity = sum(data.members, (x) => x.weeklyCapacity) * 60;
-    const due = data.tasks
-      .filter((t) => t.stage !== 'approved' && daysUntil(t.dueDate) <= 7)
-      .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || (a.priority === 'urgent' ? -1 : 1));
+    const dueWeek = open.filter((t) => daysUntil(t.dueDate) <= 7);
     const balanceDue = finance.flatMap((f) => f.milestones.filter((x) => x.status === 'due').map((x) => ({ m: x, f })));
-    // workload = remaining estimate on open tasks due in the next 14 days
     const load = data.members.map((mem) => {
-      const open = data.tasks.filter((t) => t.assigneeId === mem.id && t.stage !== 'approved' && daysUntil(t.dueDate) <= 14);
-      const remaining = sum(open, (t) => Math.max(0, t.estimateMinutes - (tracked.get(t.id) ?? 0)));
-      return { mem, remaining, cap: mem.weeklyCapacity * 2 * 60, count: open.length };
+      const mine = open.filter((t) => t.assigneeId === mem.id && daysUntil(t.dueDate) <= 14);
+      const remaining = sum(mine, (t) => Math.max(0, t.estimateMinutes - (tracked.get(t.id) ?? 0)));
+      return { mem, remaining, cap: mem.weeklyCapacity * 2 * 60, count: mine.length };
     });
-    const stageCounts = STAGES.map((s) => ({ s, n: data.tasks.filter((t) => t.stage === s.id && projects.get(t.projectId)?.status !== 'delivered').length }));
-    return { active, inReview, openClientNotes, thisMonth, runRate, weekMin, capacity, due, balanceDue, load, stageCounts };
+    // 7-day task-due trend for squiggles
+    const trend = (pred: (iso: string) => number) => Array.from({ length: 7 }, (_, i) => pred(toISODate(addDays(new Date(), i - 3))));
+    return {
+      open,
+      active,
+      inReview,
+      clientNotes,
+      thisMonth,
+      runRate,
+      dueWeek,
+      balanceDue,
+      load,
+      trendDue: trend((d) => open.filter((t) => t.dueDate === d).length),
+      trendStart: trend((d) => data.tasks.filter((t) => t.startDate === d).length + 1),
+      trendRev: revenue.map((r) => r.value),
+      trendNotes: trend((d) => data.comments.filter((c) => c.createdAt.slice(0, 10) <= d).length),
+    };
   }, [data, revenue, finance, tracked, projects]);
 
+  const week = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 2));
+  const dayTasks = m.open
+    .filter((t) => (day === toISODate(new Date()) ? daysUntil(t.dueDate) <= 0 : t.dueDate === day))
+    .sort((a, b) => (a.priority === 'urgent' ? -1 : 1) - (b.priority === 'urgent' ? -1 : 1) || a.dueDate.localeCompare(b.dueDate));
+  const busyDays = new Set(m.open.map((t) => t.dueDate));
   const meMember = members.get(me);
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  const totalStage = sum(m.stageCounts, (x) => x.n) || 1;
-  const loading = status === 'loading';
 
   return (
-    <div className="space-y-8">
-      <header className="hairline grid gap-6 border-b pb-6 lg:grid-cols-[1fr_auto] lg:items-end">
+    <div className="space-y-7">
+      {/* Greeting — desktop/tablet (phone shows it in the top bar) */}
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="eyebrow num mb-2">01 — {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}</p>
-          <h1 className="text-[32px] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-[44px]">
-            {greet}, {meMember?.name.split(' ')[0] ?? 'there'}.
-            <br />
-            <span className="text-neutral-400 dark:text-neutral-500">
-              {loading ? '…' : `${m.due.length} deliverables due this week, ${m.inReview.length} with clients.`}
-            </span>
+          <p className="eyebrow mb-1 hidden md:block">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.03em] sm:text-[36px]">
+            <span className="hidden md:inline">{greet}, {meMember?.name.split(' ')[0]}.</span>
+            <span className="md:hidden">Overview</span>
           </h1>
+          <p className="mt-1 text-[14px] text-ink-3">{loading ? 'Loading your studio…' : `${m.dueWeek.length} deliverables due this week · ${m.inReview.length} with clients`}</p>
         </div>
       </header>
 
-      {/* KPI strip */}
-      <section className="hairline grid grid-cols-2 border-y lg:grid-cols-4 lg:border">
-        <Kpi i={0} loading={loading} label="Active projects" value={String(m.active.length)} sub={`${data.tasks.filter((t) => t.stage !== 'approved').length} open tasks`} to="/work" />
-        <Kpi i={1} loading={loading} label="Pending approvals" value={String(m.inReview.length)} sub={`${m.openClientNotes.length} open client notes`} to="/review" accent={m.inReview.length > 0} />
-        <Kpi i={2} loading={loading} label="Monthly run-rate" value={fmtMoney(m.runRate, 'USD', true)} sub={`${fmtMoney(m.thisMonth, 'USD', true)} billed this month`} to="/packages" />
-        <Kpi i={3} loading={loading} label="Studio load · 7d" value={`${Math.round((m.weekMin / (m.capacity || 1)) * 100)}%`} sub={`${Math.round(m.weekMin / 60)}h of ${Math.round(m.capacity / 60)}h capacity`} to="/time" />
-      </section>
+      {/* One grid so the agenda sits right after the tiles on phones/tablets, and in a side column on wide screens */}
+      <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
+          {/* Stat tiles */}
+          <section className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4 xl:col-start-1 xl:row-start-1">
+            <StatTile tone="lav" loading={loading} value={m.dueWeek.length} label="Due this week" sub={`${m.open.filter((t) => daysUntil(t.dueDate) < 0).length} overdue`} trend={m.trendDue} href="/work?view=calendar" />
+            <StatTile tone="peach" loading={loading} value={m.inReview.length} label="With clients" sub={`${m.clientNotes.length} open notes`} trend={m.trendNotes} href="/review" />
+            <StatTile tone="sky" loading={loading} value={m.active.length} label="Projects" sub={`${m.open.length} open tasks`} trend={m.trendStart} href="/work" />
+            <StatTile tone="mint" loading={loading} value={fmtMoney(m.runRate, 'USD', true)} label="Monthly run-rate" sub={`${fmtMoney(m.thisMonth, 'USD', true)} this month`} trend={m.trendRev} href="/packages" />
+          </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Panel title="Revenue billed · 6 months" action={<Link to="/packages" className="text-[12px] text-accent hover:underline">Packages</Link>} bodyClass="p-5">
-          {loading ? <Skeleton className="h-[182px]" /> : <ColumnChart data={revenue} format={(n) => fmtMoney(n, 'USD', true)} />}
-        </Panel>
-
-        <Panel title="Workload · next 14 days" bodyClass="space-y-4 p-5">
-          {loading
-            ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-7" />)
-            : m.load.map(({ mem, remaining, cap, count }) => (
-                <LoadBar key={mem.id} label={mem.name} value={remaining} capacity={cap} sub={`${Math.round(remaining / 60)}h · ${count} tasks`} />
-              ))}
-        </Panel>
-      </div>
-
-      {/* Pipeline */}
-      <Panel title="Pipeline distribution" bodyClass="p-5">
-        <div className="flex h-9 gap-px">
-          {m.stageCounts.map(({ s, n }) => (
-            <Link
-              key={s.id}
-              to="/work"
-              className={cn('group relative flex items-center px-2 transition-[filter] hover:brightness-110', s.id === 'review' ? 'bg-accent text-white' : s.id === 'approved' ? 'bg-neutral-300 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200' : 'bg-neutral-900 text-white dark:bg-neutral-200 dark:text-neutral-900')}
-              style={{ width: `${(n / totalStage) * 100}%`, opacity: n ? 1 : 0.2, minWidth: n ? 28 : 4 }}
-              title={`${s.label}: ${n}`}
-            >
-              {n > 0 && <span className="num text-[12px] font-semibold">{n}</span>}
-            </Link>
-          ))}
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-1.5 sm:grid-cols-6">
-          {m.stageCounts.map(({ s, n }) => (
-            <p key={s.id} className="text-[11.5px] text-neutral-500">
-              <span className="num font-mono text-neutral-400">{s.index}</span> {s.short} <span className="num font-medium text-neutral-900 dark:text-neutral-100">{n}</span>
-            </p>
-          ))}
-        </div>
-      </Panel>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Due this week" action={<Link to="/work?view=calendar" className="text-[12px] text-accent hover:underline">Calendar</Link>} className="lg:col-span-1">
-          <ul>
-            {loading && <li className="p-4"><Skeleton className="h-40" /></li>}
-            {m.due.slice(0, 8).map((t) => {
-              const late = daysUntil(t.dueDate) < 0;
-              const c = clients.get(projects.get(t.projectId)?.clientId ?? '');
-              return (
-                <li key={t.id}>
-                  <button onClick={() => openTask(t.id)} className="hairline flex h-11 w-full items-center gap-3 border-b px-4 text-left text-[13px] hover:bg-neutral-50 dark:hover:bg-neutral-900">
-                    <span className="size-1.5 shrink-0" style={{ background: c?.accent }} />
-                    <span className="min-w-0 flex-1 truncate">{t.title}</span>
-                    <PriorityFlag priority={t.priority} />
-                    <span className={cn('num w-20 text-right text-[12px]', late ? 'font-medium text-urgent' : 'text-neutral-500')}>{dueLabel(t.dueDate)}</span>
-                    <Avatar member={members.get(t.assigneeId ?? '')} size="xs" />
-                  </button>
-                </li>
-              );
-            })}
-            {!loading && m.due.length === 0 && <li className="px-4 py-8 text-center text-[13px] text-neutral-500">Clear week.</li>}
-          </ul>
-        </Panel>
-
-        <Panel title="Latest client feedback" action={<Link to="/review" className="text-[12px] text-accent hover:underline">Review</Link>}>
-          <ul>
-            {loading && <li className="p-4"><Skeleton className="h-40" /></li>}
-            {m.openClientNotes
-              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-              .slice(0, 5)
-              .map((c) => {
-                const v = data.asset_versions.find((x) => x.id === c.versionId);
-                const a = data.assets.find((x) => x.id === v?.assetId);
+          {/* Projects */}
+          <section className="min-w-0 xl:col-start-1 xl:row-start-2">
+            <SectionTitle to="/clients">Projects</SectionTitle>
+            <div className="scroll-x -mx-4 px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 2xl:grid-cols-4">
+              {loading && [0, 1, 2].map((i) => <Skeleton key={i} className="h-[178px] w-[78%] shrink-0 sm:w-auto" />)}
+              {m.active.map((p) => {
+                const c = clients.get(p.clientId);
+                const ts = data.tasks.filter((t) => t.projectId === p.id);
+                const prog = ts.length ? sum(ts, (t) => stageProgress(t.stage)) / ts.length : 0;
+                const openN = ts.filter((t) => t.stage !== 'approved').length;
+                const review = ts.filter((t) => t.stage === 'review').length;
                 return (
-                  <li key={c.id}>
-                    <Link to={`/review/${a?.id}`} className="hairline block border-b px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-900">
-                      <p className="mb-1 flex items-center gap-2 text-[11.5px] text-neutral-500">
-                        {c.timecode != null && <span className="num bg-accent/15 px-1 font-mono text-[10.5px] text-accent">{fmtTimecode(c.timecode)}</span>}
-                        <span className="truncate">{a?.title} · {v?.label}</span>
-                        <span className="ml-auto shrink-0">{relTime(c.createdAt)}</span>
-                      </p>
-                      <p className="line-clamp-2 text-[13px]">“{c.body}”</p>
-                      <p className="mt-1 text-[11.5px] text-neutral-500">— {c.authorName}</p>
-                    </Link>
-                  </li>
+                  <Link key={p.id} to={`/work?project=${p.id}`} className="card flex w-[78%] shrink-0 flex-col p-4 transition-transform active:scale-[0.98] sm:w-auto">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-card-2 px-3 py-1.5 text-[12px] font-medium text-ink-2">
+                        <CalendarDays className="size-3.5" /> {fmtDate(p.dueDate, { day: 'numeric', month: 'short' })}
+                      </span>
+                      <Ring value={prog} size={44} stroke={5} tone={c?.accent}>
+                        <span className="num text-[10.5px] font-bold">{Math.round(prog * 100)}</span>
+                      </Ring>
+                    </div>
+                    <h3 className="mt-3 text-[16px] leading-snug font-bold tracking-[-0.015em]">{p.name}</h3>
+                    <p className="mt-0.5 text-[12.5px] text-ink-3">{c?.company}</p>
+                    <div className="mt-auto flex items-center gap-4 pt-4 text-[12.5px] font-medium text-ink-2">
+                      <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-accent" /> Tasks: {openN}</span>
+                      <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-mint-ink" /> Review: {review}</span>
+                    </div>
+                  </Link>
                 );
               })}
-          </ul>
-        </Panel>
+            </div>
+          </section>
 
-        <Panel title="Balance due" action={<Link to="/packages" className="text-[12px] text-accent hover:underline">Finance</Link>}>
-          <ul>
-            {loading && <li className="p-4"><Skeleton className="h-40" /></li>}
-            {m.balanceDue.map(({ m: ms, f }) => (
-              <li key={ms.id} className="hairline flex items-center gap-3 border-b px-4 py-3 text-[13px]">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{clients.get(f.pkg.clientId)?.company}</p>
-                  <p className="truncate text-[12px] text-neutral-500">{ms.label} · {f.pkg.name}</p>
-                </div>
-                <div className="text-right">
-                  <p className="num font-semibold">{fmtMoney((f.pkg.price * ms.percent) / 100, f.pkg.currency)}</p>
-                  <p className={cn('num text-[11.5px]', daysUntil(ms.dueDate) < 0 ? 'text-urgent' : 'text-neutral-500')}>{dueLabel(ms.dueDate)}</p>
-                </div>
-              </li>
-            ))}
-            {!loading && m.balanceDue.length === 0 && <li className="px-4 py-8 text-center text-[13px] text-neutral-500">All invoices settled.</li>}
-          </ul>
-          {!loading && (
-            <Link to="/time" className="flex items-center gap-2 px-4 py-3 text-[12px] text-neutral-500 hover:text-accent">
-              <Clock className="size-3.5" /> Billable this week:{' '}
-              <span className="num font-medium text-neutral-900 dark:text-neutral-100">
-                {fmtMoney(sum(data.time_entries.filter((e) => e.billable && new Date(e.startedAt) >= addDays(new Date(), -7)), (e) => (e.minutes / 60) * (members.get(e.memberId)?.hourlyRate ?? 0)))}
-              </span>
-              <ArrowRight className="ml-auto size-3.5" />
-            </Link>
+          {/* Revenue + workload */}
+          <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] xl:col-start-1 xl:row-start-3">
+            <Panel
+              title="Revenue billed"
+              action={<span className="num text-[13px] font-semibold text-ink-3">{fmtMoney(sum(revenue, (r) => r.value), 'USD', true)} · 7 mo</span>}
+              bodyClass="px-5 pb-5"
+            >
+              <p className="num text-[30px] font-bold tracking-[-0.03em]">
+                {fmtMoney(m.thisMonth)} <span className="text-[14px] font-medium text-ink-3">this month</span>
+              </p>
+              {loading ? <Skeleton className="mt-3 h-[180px]" /> : <BarsChart data={revenue} format={(n) => fmtMoney(n, 'USD', true)} />}
+            </Panel>
+            <Panel title="Team workload" action={<span className="text-[12.5px] text-ink-3">next 14 days</span>} bodyClass="space-y-4 px-5 pt-2 pb-5">
+              {loading
+                ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-8" />)
+                : m.load.map(({ mem, remaining, cap, count }) => (
+                    <div key={mem.id} className="flex items-center gap-3">
+                      <Avatar member={mem} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <LoadBar label={mem.name.split(' ')[0]} value={remaining} capacity={cap} sub={`${Math.round(remaining / 60)}h · ${count}`} />
+                      </div>
+                    </div>
+                  ))}
+            </Panel>
+          </div>
+
+        {/* Agenda — second on phones, right column on desktop */}
+        <aside className="row-start-2 min-w-0 space-y-7 xl:col-start-2 xl:row-span-3 xl:row-start-1">
+          <section className="card p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-[17px] font-bold tracking-[-0.015em]">{parseISODate(day).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2>
+              <Link to="/work?view=calendar" className="text-[13px] font-medium text-ink-3 hover:text-accent">Calendar</Link>
+            </div>
+            <div className="grid grid-cols-7 gap-1.5">
+              {week.map((d) => {
+                const iso = toISODate(d);
+                const on = iso === day;
+                return (
+                  <button
+                    key={iso}
+                    onClick={() => setDay(iso)}
+                    className={cn('flex flex-col items-center gap-1 rounded-2xl py-2.5 transition-colors', on ? 'bg-accent text-white shadow-[0_10px_20px_-10px_rgba(99,102,241,0.9)]' : 'bg-card-2 text-ink-2 hover:text-ink')}
+                  >
+                    <span className={cn('text-[11px] font-medium', on ? 'text-white/80' : 'text-ink-3')}>{d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2)}</span>
+                    <span className="num text-[16px] font-bold">{d.getDate()}</span>
+                    <span className={cn('size-1 rounded-full', busyDays.has(iso) ? (on ? 'bg-white' : 'bg-accent') : 'bg-transparent')} />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section>
+            <SectionTitle to="/work?view=list">{day === toISODate(new Date()) ? "Today's tasks" : fmtDate(day, { weekday: 'long', day: 'numeric', month: 'short' })}</SectionTitle>
+            <div className="card divide-y divide-line overflow-hidden">
+              {loading && <div className="p-4"><Skeleton className="h-40" /></div>}
+              {!loading && dayTasks.length === 0 && <p className="px-5 py-10 text-center text-[13.5px] text-ink-3">Nothing due — enjoy the space.</p>}
+              {dayTasks.slice(0, 6).map((t) => {
+                const I = STAGE_ICON[t.stage];
+                const late = daysUntil(t.dueDate) < 0;
+                return (
+                  <button key={t.id} onClick={() => openTask(t.id)} className="flex w-full items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-card-2 sm:px-5">
+                    <span className={cn('tile-ink mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-2xl', stageTile(t.stage))}>
+                      <I className="size-[18px]" strokeWidth={2} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[12px] text-ink-3">{STAGE_BY_ID[t.stage].label}</span>
+                      <span className="block text-[14.5px] leading-snug font-semibold">{t.title}</span>
+                      <span className={cn('num mt-1 block text-[12.5px]', late ? 'font-semibold text-rose-ink' : 'text-ink-3')}>
+                        {dueLabel(t.dueDate)} · {clients.get(projects.get(t.projectId)?.clientId ?? '')?.company}
+                      </span>
+                    </span>
+                    <Avatar member={members.get(t.assigneeId ?? '')} size="xs" />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section>
+            <SectionTitle to="/review">Client feedback</SectionTitle>
+            <div className="space-y-3">
+              {m.clientNotes
+                .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+                .slice(0, 3)
+                .map((c) => {
+                  const v = data.asset_versions.find((x) => x.id === c.versionId);
+                  const a = data.assets.find((x) => x.id === v?.assetId);
+                  return (
+                    <Link key={c.id} to={`/review/${a?.id}`} className="card flex gap-3 p-4 transition-transform active:scale-[0.99]">
+                      <span className="tile-peach tile-ink flex size-10 shrink-0 items-center justify-center rounded-2xl">
+                        {c.timecode != null ? <Clapperboard className="size-[18px]" /> : <MessageSquareQuote className="size-[18px]" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2 text-[12px] text-ink-3">
+                          <span className="truncate">{a?.title}</span>
+                          {c.timecode != null && <span className="num shrink-0 rounded-full bg-lav px-2 font-mono text-[11px] text-lav-ink">{fmtTimecode(c.timecode)}</span>}
+                        </span>
+                        <span className="mt-0.5 line-clamp-2 block text-[14px] font-medium">{c.body}</span>
+                        <span className="mt-1 block text-[12px] text-ink-3">{c.authorName} · {relTime(c.createdAt)}</span>
+                      </span>
+                    </Link>
+                  );
+                })}
+            </div>
+          </section>
+
+          {m.balanceDue.length > 0 && (
+            <section className="rounded-[22px] bg-pill p-5 text-pill-ink">
+              <p className="text-[13px] opacity-60">Balance due</p>
+              <p className="num mt-1 text-[30px] font-bold tracking-[-0.03em]">{fmtMoney(sum(m.balanceDue, ({ m: x, f }) => (f.pkg.price * x.percent) / 100))}</p>
+              <ul className="mt-3 space-y-2">
+                {m.balanceDue.map(({ m: x, f }) => (
+                  <li key={x.id} className="flex items-center gap-3 text-[13px]">
+                    <span className="flex-1 truncate opacity-80">{clients.get(f.pkg.clientId)?.company} · {x.label}</span>
+                    <span className={cn('num font-semibold', daysUntil(x.dueDate) < 0 && 'text-rose-ink')}>{dueLabel(x.dueDate)}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/packages" className="mt-4 flex h-11 items-center justify-center rounded-full bg-pill-ink text-[14px] font-semibold text-pill">Open finance</Link>
+            </section>
           )}
-        </Panel>
+        </aside>
       </div>
     </div>
-  );
-}
-
-function Kpi({ label, value, sub, to, accent, loading, i }: { label: string; value: string; sub: string; to: string; accent?: boolean; loading: boolean; i: number }) {
-  return (
-    <Link
-      to={to}
-      className={cn(
-        'hairline group relative p-5 transition-colors hover:bg-white dark:hover:bg-neutral-900',
-        i % 2 === 0 && 'border-r',
-        i < 2 && 'border-b lg:border-b-0',
-        i === 1 && 'lg:border-r',
-        i === 2 && 'lg:border-r',
-      )}
-    >
-      <p className="eyebrow mb-3 flex items-center justify-between">
-        {label}
-        <ArrowUpRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
-      </p>
-      {loading ? (
-        <Skeleton className="h-9 w-24" />
-      ) : (
-        <p className={cn('num text-[34px] leading-none font-semibold tracking-[-0.03em] sm:text-[40px]', accent && 'text-accent')}>{value}</p>
-      )}
-      <p className="num mt-2 text-[12px] text-neutral-500">{loading ? ' ' : sub}</p>
-    </Link>
   );
 }

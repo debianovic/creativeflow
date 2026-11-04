@@ -2,70 +2,158 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ────────────────────────────────────────────────────────────
+   Design tokens — "soft studio": cool light canvas, white cards,
+   pastel stat tiles, black pills, indigo accent.
+   Every colour is a CSS variable so dark mode is a token swap.
+   ──────────────────────────────────────────────────────────── */
+:root {
+  --canvas: #f3f4f8;
+  --card: #ffffff;
+  --card-2: #f7f7fa;
+  --ink: #15161a;
+  --ink-2: #5d6070;
+  --ink-3: #9a9db0;
+  --line: #e9eaf0;
+  --pill: #15161a;
+  --pill-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(20, 22, 40, 0.04), 0 8px 24px -12px rgba(20, 22, 40, 0.12);
+  --shadow-lg: 0 24px 60px -20px rgba(20, 22, 40, 0.28);
+
+  --lav: #ecebff;  --lav-ink: #5b4fe9;
+  --peach: #ffeadf; --peach-ink: #e0612f;
+  --sky: #e0f1fb;  --sky-ink: #1b84b6;
+  --mint: #e2f5e7; --mint-ink: #26995a;
+  --lemon: #fff5d4; --lemon-ink: #b58700;
+  --rose: #ffe4ea; --rose-ink: #e0335a;
+}
+
+.dark {
+  --canvas: #0d0e12;
+  --card: #17181e;
+  --card-2: #1e1f27;
+  --ink: #f2f3f7;
+  --ink-2: #a8abbb;
+  --ink-3: #6b6e80;
+  --line: #262833;
+  --pill: #f2f3f7;
+  --pill-ink: #111216;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 24px 60px -16px rgba(0, 0, 0, 0.8);
+
+  --lav: #24224a;  --lav-ink: #a9a2ff;
+  --peach: #3a2419; --peach-ink: #ff9d72;
+  --sky: #15303f;  --sky-ink: #6cc6f0;
+  --mint: #16321f; --mint-ink: #6fdc98;
+  --lemon: #362e12; --lemon-ink: #f3cd52;
+  --rose: #3b1a24; --rose-ink: #ff7d99;
+}
+
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* cool, slightly blue neutrals so every legacy neutral-* class matches the new canvas */
+  --color-neutral-50: #f5f6f9;
+  --color-neutral-100: #eef0f5;
+  --color-neutral-200: #e6e8ef;
+  --color-neutral-300: #d0d3de;
+  --color-neutral-400: #9a9db0;
+  --color-neutral-500: #76798b;
+  --color-neutral-600: #5d6070;
+  --color-neutral-700: #3b3d4a;
+  --color-neutral-800: #262833;
+  --color-neutral-900: #17181e;
+  --color-neutral-950: #0d0e12;
   --color-accent: #6366f1;
-  --color-accent-hover: #4f46e5;
+  --color-accent-hover: #5458e8;
   --color-urgent: #ef4444;
-  --animate-in: fade-up 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-drawer: slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-pill: var(--pill);
+  --color-pill-ink: var(--pill-ink);
+  --color-lav: var(--lav);
+  --color-lav-ink: var(--lav-ink);
+  --color-peach: var(--peach);
+  --color-peach-ink: var(--peach-ink);
+  --color-sky: var(--sky);
+  --color-sky-ink: var(--sky-ink);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-lemon: var(--lemon);
+  --color-lemon-ink: var(--lemon-ink);
+  --color-rose: var(--rose);
+  --color-rose-ink: var(--rose-ink);
+  --shadow-soft: var(--shadow);
+  --shadow-float: var(--shadow-lg);
+  --animate-in: fade-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-drawer: slide-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet: sheet-up 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-shimmer: shimmer 1.4s ease-in-out infinite;
 }
 
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes slide-in {
-  from { opacity: 0.6; transform: translateX(24px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes shimmer {
-  0% { opacity: 0.45; }
-  50% { opacity: 0.9; }
-  100% { opacity: 0.45; }
-}
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in { from { opacity: 0.6; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@keyframes shimmer { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
 @layer base {
-  html {
-    color-scheme: light;
-    -webkit-font-smoothing: antialiased;
-    font-feature-settings: 'cv11', 'ss01', 'ss03';
-  }
+  html { color-scheme: light; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
   html.dark { color-scheme: dark; }
   body {
-    @apply bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
+    background: var(--canvas);
+    color: var(--ink);
     font-family: var(--font-sans);
-    letter-spacing: -0.005em;
+    letter-spacing: -0.01em;
+    overscroll-behavior-y: none;
   }
-  /* Proportional figures everywhere numbers align in columns */
-  .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'cv11'; }
+  .num { font-variant-numeric: tabular-nums; }
   ::selection { background: #6366f1; color: white; }
-  :focus-visible { outline: 2px solid #6366f1; outline-offset: 1px; }
+  :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 10px; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
+  h1, h2, h3 { text-wrap: balance; }
 }
 
 @layer components {
-  /* Small caps-style section label — the Swiss "caption" */
-  .eyebrow {
-    @apply text-[10.5px] font-medium uppercase tracking-[0.14em] text-neutral-500;
-  }
-  .hairline { @apply border-neutral-200 dark:border-neutral-800; }
-  .surface { @apply bg-white dark:bg-neutral-900/60; }
+  .eyebrow { @apply text-[12px] font-medium text-ink-3; }
+  .caps { @apply text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-3; }
+  /* legacy helpers kept as aliases so every page shares the token set */
+  .hairline { border-color: var(--line); }
+  .surface { background: var(--card); }
+  .card { @apply rounded-[22px] bg-card shadow-soft; }
   .field {
-    @apply w-full rounded-[3px] border border-neutral-200 bg-white px-2.5 py-1.5 text-[13px] text-neutral-900
-      placeholder:text-neutral-400 transition-colors
-      hover:border-neutral-300 focus:border-accent focus:outline-none
-      dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:border-neutral-700 dark:focus:border-accent;
+    @apply w-full rounded-xl border border-line bg-card-2 px-3 py-2 text-[14px] text-ink
+      placeholder:text-ink-3 transition-colors outline-none
+      hover:border-ink-3/40 focus:border-accent focus:bg-card;
   }
+  .chip {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink;
+  }
+  .chip-on { @apply border-pill bg-pill text-pill-ink hover:text-pill-ink; }
+  .tile-lav { background: var(--lav); --tile-ink: var(--lav-ink); }
+  .tile-peach { background: var(--peach); --tile-ink: var(--peach-ink); }
+  .tile-sky { background: var(--sky); --tile-ink: var(--sky-ink); }
+  .tile-mint { background: var(--mint); --tile-ink: var(--mint-ink); }
+  .tile-lemon { background: var(--lemon); --tile-ink: var(--lemon-ink); }
+  .tile-rose { background: var(--rose); --tile-ink: var(--rose-ink); }
+  .tile-ink { color: var(--tile-ink); }
+  .scroll-x { @apply flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden; scroll-snap-type: x mandatory; }
+  .scroll-x > * { scroll-snap-align: start; }
+  .scroll-x { scroll-padding-inline: 1rem; }
 }
 
-/* Scrollbars */
-* { scrollbar-width: thin; scrollbar-color: rgb(163 163 163 / 0.35) transparent; }
+/* Safe areas for the phone's notch / home indicator */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+
+* { scrollbar-width: thin; scrollbar-color: rgb(150 150 170 / 0.35) transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: rgb(163 163 163 / 0.3); border-radius: 0; }
+::-webkit-scrollbar-thumb { background: rgb(150 150 170 / 0.3); border-radius: 99px; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 @media (prefers-reduced-motion: reduce) {

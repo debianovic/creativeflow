@@ -7,7 +7,7 @@ import { usePackageFinance } from '@/hooks/useDerived';
 import { STAGES, STAGE_BY_ID, MILESTONE_LABEL, stageProgress } from '@/lib/constants';
 import { resolvePreview } from '@/lib/artwork';
 import { FeedbackWorkspace } from '@/components/feedback/FeedbackWorkspace';
-import { IconButton, Progress, Skeleton, StageBadge } from '@/components/ui';
+import { IconButton, Progress, Skeleton, StageBadge, stageTile } from '@/components/ui';
 import { cn, dueLabel, fmtDate, fmtMoney, relTime } from '@/lib/utils';
 
 /**
@@ -54,9 +54,9 @@ export default function Portal() {
   const isStudioPreview = viewer.kind === 'studio';
 
   return (
-    <div className="min-h-dvh bg-white dark:bg-neutral-950">
+    <div className="min-h-dvh bg-canvas">
       {isStudioPreview && (
-        <div className="flex h-9 items-center justify-center gap-3 bg-accent px-4 text-[12px] text-white">
+        <div className="pt-safe flex min-h-9 items-center justify-center gap-3 bg-accent px-4 py-2 text-[12.5px] text-white">
           <Eye className="size-3.5" />
           <span className="truncate">Previewing as <b>{client.company}</b> — internal notes, hours and rates are hidden.</span>
           <Link to={`/clients/${client.id}`} className="inline-flex shrink-0 items-center gap-1 font-semibold underline-offset-2 hover:underline">
@@ -65,8 +65,8 @@ export default function Portal() {
         </div>
       )}
 
-      <header className="hairline border-b">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <header className="pt-safe">
+        <div className="mx-auto mt-3 flex h-16 max-w-6xl items-center gap-3 rounded-full bg-card px-3 shadow-soft max-sm:mx-3 sm:px-4">
           <div className="relative size-6 bg-neutral-900 dark:bg-neutral-100">
             <span className="absolute top-1 left-1 h-4 w-1.5 bg-accent" />
           </div>
@@ -93,7 +93,7 @@ export default function Portal() {
         ) : (
           <>
             <section>
-              <p className="eyebrow mb-3">01 — Overview</p>
+              <p className="eyebrow mb-2">Your projects</p>
               <h1 className="max-w-3xl text-[34px] leading-[1.05] font-semibold tracking-[-0.035em] sm:text-[44px]">
                 Hello {client.name.split(' ')[0]}.{' '}
                 <span className="text-neutral-400">
@@ -106,14 +106,14 @@ export default function Portal() {
 
             {view.awaiting.length > 0 && (
               <section>
-                <p className="eyebrow mb-3">02 — Awaiting your review</p>
-                <div className="grid hairline border-t border-l sm:grid-cols-2 lg:grid-cols-3">
+                <h2 className="mb-3 text-[19px] font-bold tracking-tight">Awaiting your review</h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {view.awaiting.map((a) => {
                     const v = view.versionsOf(a.id)[0];
                     const open = data.comments.filter((c) => c.versionId === v?.id && !c.internal && !c.resolved).length;
                     return (
-                      <button key={a.id} onClick={() => setParams({ asset: a.id })} className="group hairline border-r border-b bg-white p-4 text-left hover:bg-neutral-50 dark:bg-neutral-950 dark:hover:bg-neutral-900">
-                        <div className="relative mb-3 aspect-[16/10] overflow-hidden bg-neutral-100 dark:bg-neutral-900">
+                      <button key={a.id} onClick={() => setParams({ asset: a.id })} className="group card p-4 text-left transition-transform hover:-translate-y-0.5">
+                        <div className="relative mb-3 aspect-[16/10] overflow-hidden rounded-2xl bg-card-2">
                           {a.kind === 'image' && v && <img src={resolvePreview(v.previewUrl)} alt="" className="size-full object-cover" />}
                           {a.kind === 'video' && v && <video src={resolvePreview(v.previewUrl) + '#t=19'} muted preload="metadata" className="size-full object-cover" />}
                           <span className="num absolute top-2 right-2 bg-white px-1.5 py-0.5 font-mono text-[10.5px] text-neutral-900">{v?.label}</span>
@@ -131,13 +131,13 @@ export default function Portal() {
             )}
 
             <section>
-              <p className="eyebrow mb-3">{view.awaiting.length ? '03' : '02'} — Project status</p>
+              <h2 className="mb-3 text-[19px] font-bold tracking-tight">Project status</h2>
               <div className="space-y-6">
                 {view.projects.map((p) => {
                   const ts = view.tasks.filter((t) => t.projectId === p.id).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
                   const progress = ts.length ? ts.reduce((s, t) => s + stageProgress(t.stage), 0) / ts.length : 0;
                   return (
-                    <div key={p.id} className="hairline border">
+                    <div key={p.id} className="card overflow-hidden">
                       <div className="flex flex-wrap items-end gap-4 p-4 sm:p-5">
                         <div className="min-w-0 flex-1">
                           <h2 className="text-[18px] font-semibold tracking-tight">{p.name}</h2>
@@ -147,21 +147,20 @@ export default function Portal() {
                       </div>
                       <Progress value={progress} />
                       {/* stage strip */}
-                      <div className="hairline hidden grid-cols-6 border-b sm:grid">
+                      <div className="hidden grid-cols-6 gap-2 px-4 py-4 sm:grid sm:px-5">
                         {STAGES.map((s) => {
                           const n = ts.filter((t) => t.stage === s.id).length;
                           return (
-                            <div key={s.id} className="hairline border-r px-3 py-2 last:border-r-0">
-                              <p className="num font-mono text-[10px] text-neutral-400">{s.index}</p>
-                              <p className="truncate text-[12px]">{s.clientLabel}</p>
-                              <p className={cn('num text-[18px] font-semibold', n ? '' : 'text-neutral-300 dark:text-neutral-700')}>{n}</p>
+                            <div key={s.id} className={cn('rounded-2xl px-3 py-2.5', stageTile(s.id))}>
+                              <p className={cn('tile-ink num text-[22px] font-bold', !n && 'opacity-40')}>{n}</p>
+                              <p className="truncate text-[12px] font-medium text-ink-2">{s.clientLabel}</p>
                             </div>
                           );
                         })}
                       </div>
                       <ul>
                         {ts.map((t) => (
-                          <li key={t.id} className="hairline flex h-11 items-center gap-3 border-b px-4 text-[13px] last:border-b-0 sm:px-5">
+                          <li key={t.id} className="flex min-h-12 items-center gap-3 border-t border-line px-4 py-2 text-[13.5px] sm:px-5">
                             {t.stage === 'approved' ? <CheckCircle2 className="size-4 shrink-0 text-emerald-500" /> : <span className="size-4 shrink-0 rounded-full border-2 border-neutral-300 dark:border-neutral-700" style={{ borderTopColor: client.accent }} />}
                             <span className={cn('flex-1 truncate', t.stage === 'approved' && 'text-neutral-500')}>{t.title}</span>
                             <StageBadge stage={t.stage} client />
@@ -176,18 +175,18 @@ export default function Portal() {
             </section>
 
             <section>
-              <p className="eyebrow mb-3">Downloads — final files</p>
+              <h2 className="mb-3 text-[19px] font-bold tracking-tight">Final files</h2>
               {view.finals.length === 0 ? (
-                <p className="hairline border px-4 py-8 text-center text-[13px] text-neutral-500">Final files will appear here once approved.</p>
+                <p className="card px-4 py-10 text-center text-[13.5px] text-ink-3">Final files will appear here once approved.</p>
               ) : (
-                <ul className="hairline border">
+                <ul className="card divide-y divide-line overflow-hidden">
                   {view.finals.map(({ a, v }) => (
-                    <li key={v.id} className="hairline flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-3 last:border-b-0">
+                    <li key={v.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5">
                       <ShieldCheck className="size-4 text-emerald-500" />
                       <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{a.title}</span>
                       <span className="num text-[12px] text-neutral-500">{v.sizeLabel}</span>
                       <span className="num w-20 text-[12px] text-neutral-500">{relTime(v.createdAt)}</span>
-                      <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 bg-neutral-900 px-3 text-[12px] font-medium text-white hover:bg-accent dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-accent dark:hover:text-white">
+                      <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-pill px-4 text-[13px] font-semibold text-pill-ink">
                         <Download className="size-3.5" /> Download
                       </a>
                     </li>
@@ -198,10 +197,10 @@ export default function Portal() {
 
             {pkgRows.length > 0 && (
               <section>
-                <p className="eyebrow mb-3">Package & payments</p>
+                <h2 className="mb-3 text-[19px] font-bold tracking-tight">Package & payments</h2>
                 <div className="grid gap-4 md:grid-cols-2">
                   {pkgRows.map(({ pkg, milestones, paid }) => (
-                    <div key={pkg.id} className="hairline border p-4">
+                    <div key={pkg.id} className="card p-5">
                       <p className="text-[14px] font-medium">{pkg.name}</p>
                       <p className="num mt-1 text-[12.5px] text-neutral-500">{fmtMoney(paid, pkg.currency)} of {fmtMoney(pkg.price, pkg.currency)} received</p>
                       <ul className="mt-3 space-y-1.5">
@@ -222,7 +221,7 @@ export default function Portal() {
           </>
         )}
       </main>
-      <footer className="hairline border-t">
+      <footer className="pb-safe">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 text-[11.5px] text-neutral-500 sm:px-6">
           <span>{studioName} · Secure client portal</span>
           <span className="num">Stage key: {STAGES.map((s) => STAGE_BY_ID[s.id].index).join(' ')}</span>

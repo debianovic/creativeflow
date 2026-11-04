@@ -4,6 +4,7 @@ import { UiProvider, useUi } from '@/store/ui';
 import { StudioProvider, useStudio } from '@/store/studio';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
+import { BottomNav } from '@/components/layout/BottomNav';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { Toaster } from '@/components/layout/Toaster';
 import { TaskDrawer } from '@/components/tasks/TaskDrawer';
@@ -33,10 +34,15 @@ function StudioShell() {
     <div className="min-h-dvh">
       <Sidebar />
       <Topbar />
-      <main className={cn('pt-14 transition-[padding] duration-200', sidebarCollapsed ? 'lg:pl-[60px]' : 'lg:pl-[232px]')}>
-        <div key={loc.pathname} className="animate-in mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8">
+      <main
+        className={cn(
+          'pt-[calc(68px+env(safe-area-inset-top,0px))] pb-[calc(104px+env(safe-area-inset-bottom,0px))] transition-[padding] duration-200 md:pt-[76px] md:pb-10 md:pl-[92px]',
+          !sidebarCollapsed && 'lg:pl-[264px]',
+        )}
+      >
+        <div key={loc.pathname} className="animate-in mx-auto w-full max-w-[1480px] px-4 pt-2 sm:px-6">
           {status === 'error' ? (
-            <div className="hairline border p-6">
+            <div className="card p-6">
               <p className="eyebrow mb-2">Connection error</p>
               <p className="mb-4 text-[14px]">{error}</p>
               <Button onClick={reload}>Retry</Button>
@@ -58,6 +64,7 @@ function StudioShell() {
           )}
         </div>
       </main>
+      <BottomNav />
       <TaskDrawer />
       <TaskComposer />
       <CommandPalette />

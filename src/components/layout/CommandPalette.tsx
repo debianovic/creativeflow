@@ -154,9 +154,9 @@ export function CommandPalette() {
         role="dialog"
         aria-label="Command palette"
         onMouseDown={(e) => e.stopPropagation()}
-        className="hairline animate-in w-full max-w-[600px] overflow-hidden border bg-white shadow-2xl shadow-black/40 dark:bg-neutral-900"
+        className="animate-in w-full max-w-[600px] overflow-hidden rounded-[26px] bg-card shadow-float"
       >
-        <div className="hairline flex items-center gap-3 border-b px-4">
+        <div className="flex items-center gap-3 border-b border-line px-5">
           <ArrowRight className="size-4 text-accent" strokeWidth={2} />
           <input
             autoFocus
@@ -180,7 +180,7 @@ export function CommandPalette() {
                   data-idx={idx}
                   onMouseMove={() => setSel(idx)}
                   onClick={() => runItem(r)}
-                  className={cn('flex h-9 w-full items-center gap-3 px-4 text-left text-[13px]', idx === sel ? 'bg-neutral-100 dark:bg-neutral-800' : '')}
+                  className={cn('mx-2 flex h-11 w-[calc(100%-16px)] items-center gap-3 rounded-xl px-3 text-left text-[14px]', idx === sel ? 'bg-card-2' : '')}
                 >
                   <r.icon className={cn('size-4 shrink-0', idx === sel ? 'text-accent' : 'text-neutral-400')} strokeWidth={1.75} />
                   <span className="flex-1 truncate">{r.label}</span>
@@ -191,7 +191,7 @@ export function CommandPalette() {
             );
           })}
         </div>
-        <div className="hairline flex items-center gap-4 border-t px-4 py-2 text-[11px] text-neutral-500">
+        <div className="hidden items-center gap-4 border-t border-line px-5 py-2.5 text-[11px] text-ink-3 sm:flex">
           <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate</span>
           <span className="flex items-center gap-1"><Kbd>↵</Kbd> open</span>
           <span className="ml-auto flex items-center gap-1"><Kbd>C</Kbd> new task</span>

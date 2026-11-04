@@ -58,9 +58,9 @@ export default function Deliverables() {
       {groups.map(({ p, assets }) => {
         const c = clients.get(p.clientId);
         return (
-          <section key={p.id} className="hairline surface border">
-            <header className="hairline flex flex-wrap items-center gap-3 border-b px-4 py-3">
-              <span className="size-2.5" style={{ background: c?.accent }} />
+          <section key={p.id} className="card overflow-hidden">
+            <header className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
+              <span className="size-2.5 rounded-full" style={{ background: c?.accent }} />
               <div className="min-w-0">
                 <h2 className="text-[14px] font-semibold tracking-tight">{p.name}</h2>
                 <p className="num font-mono text-[11px] text-neutral-500">{p.code} · {c?.company}</p>

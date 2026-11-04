@@ -1,48 +1,69 @@
-import { Menu, Moon, Plus, Search, Sun } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Bell, Moon, Plus, Search, Sun } from 'lucide-react';
 import { useUi } from '@/store/ui';
 import { useStudio } from '@/store/studio';
-import { Button, IconButton, Kbd } from '@/components/ui';
+import { useLookups } from '@/hooks/useDerived';
+import { Avatar, Button, IconButton, Kbd } from '@/components/ui';
 import { TimerWidget } from '@/components/time/TimerWidget';
 import { isMac } from '@/hooks/useHotkeys';
 import { cn } from '@/lib/utils';
 
 export function Topbar() {
-  const { setPaletteOpen, theme, toggleTheme, openComposer, setMobileNavOpen, sidebarCollapsed } = useUi();
-  const { mode, status } = useStudio();
+  const { setPaletteOpen, theme, toggleTheme, openComposer, sidebarCollapsed } = useUi();
+  const { mode, status, data, me } = useStudio();
+  const { members } = useLookups();
+  const loc = useLocation();
+  const nav = useNavigate();
+  const meMember = members.get(me);
+  const unread = data.comments.filter((c) => c.authorRole === 'client' && !c.resolved && c.versionId).length;
+  const isHome = loc.pathname === '/';
+
   return (
     <header
       className={cn(
-        'hairline fixed top-0 right-0 left-0 z-20 flex h-14 items-center gap-2 border-b bg-neutral-50/85 px-3 backdrop-blur-md sm:px-5 dark:bg-neutral-950/85',
-        sidebarCollapsed ? 'lg:left-[60px]' : 'lg:left-[232px]',
+        'pt-safe fixed top-0 right-0 left-0 z-20 bg-canvas/85 backdrop-blur-xl transition-[left] duration-200',
+        'md:left-[92px]',
+        !sidebarCollapsed && 'lg:left-[264px]',
       )}
     >
-      <IconButton icon={Menu} label="Open navigation" className="lg:hidden" onClick={() => setMobileNavOpen(true)} />
+      <div className="flex h-[68px] items-center gap-2.5 px-4 sm:px-6 md:h-[76px]">
+        {/* Phone: greeting like the reference; larger screens: search field */}
+        <Link to="/settings" className="flex min-w-0 items-center gap-3 md:hidden">
+          <Avatar member={meMember} size="md" />
+          <span className="min-w-0 leading-tight">
+            <span className="block text-[12px] text-ink-3">{isHome ? 'Welcome back' : 'CreativeFlow'}</span>
+            <span className="block truncate text-[15px] font-bold">{meMember?.name ?? 'Studio'}</span>
+          </span>
+        </Link>
 
-      <button
-        onClick={() => setPaletteOpen(true)}
-        className="hairline flex h-8 w-full max-w-[340px] min-w-0 items-center gap-2 rounded-[3px] border bg-white px-2.5 text-left text-[13px] text-neutral-400 transition-colors hover:border-neutral-300 dark:bg-neutral-900 dark:hover:border-neutral-700"
-      >
-        <Search className="size-3.5 shrink-0" strokeWidth={1.75} />
-        <span className="flex-1 truncate">Search or jump to…</span>
-        <span className="hidden items-center gap-0.5 sm:flex">
-          <Kbd>{isMac ? '⌘' : 'Ctrl'}</Kbd>
-          <Kbd>K</Kbd>
-        </span>
-      </button>
-
-      <div className="ml-auto flex items-center gap-2">
-        <TimerWidget />
-        <span
-          className="hidden items-center gap-1.5 px-2 text-[11px] text-neutral-500 md:flex"
-          title={mode === 'mock' ? 'Mock Mode — data persists in this browser. Add Supabase env vars to go live.' : 'Connected to Supabase realtime'}
+        <button
+          onClick={() => setPaletteOpen(true)}
+          className="hidden h-11 w-full max-w-[380px] min-w-0 items-center gap-2.5 rounded-full bg-card px-4 text-left text-[14px] text-ink-3 shadow-soft transition-colors hover:text-ink-2 md:flex"
         >
-          <span className={cn('size-1.5 rounded-full', status === 'error' ? 'bg-urgent' : mode === 'supabase' ? 'bg-emerald-500' : 'bg-amber-500')} />
-          {mode === 'supabase' ? 'Live' : 'Mock'}
-        </span>
-        <IconButton icon={theme === 'dark' ? Sun : Moon} label="Toggle theme" onClick={toggleTheme} />
-        <Button variant="primary" icon={Plus} onClick={() => openComposer()} className="max-sm:w-8 max-sm:px-0">
-          <span className="hidden sm:inline">New task</span>
-        </Button>
+          <Search className="size-4 shrink-0" strokeWidth={2} />
+          <span className="flex-1 truncate">Search tasks, clients, files…</span>
+          <span className="hidden items-center gap-0.5 lg:flex">
+            <Kbd>{isMac ? '⌘' : 'Ctrl'}</Kbd>
+            <Kbd>K</Kbd>
+          </span>
+        </button>
+
+        <div className="ml-auto flex items-center gap-2">
+          <TimerWidget />
+          <span
+            className="hidden items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-[12px] font-medium text-ink-3 shadow-soft xl:flex"
+            title={mode === 'mock' ? 'Demo mode — data is saved in this browser' : 'Connected to Supabase'}
+          >
+            <span className={cn('size-1.5 rounded-full', status === 'error' ? 'bg-urgent' : mode === 'supabase' ? 'bg-mint-ink' : 'bg-lemon-ink')} />
+            {mode === 'supabase' ? 'Live' : 'Local'}
+          </span>
+          <IconButton icon={Search} label="Search" className="md:hidden" onClick={() => setPaletteOpen(true)} />
+          <IconButton icon={theme === 'dark' ? Sun : Moon} label="Toggle theme" className="max-md:hidden" onClick={toggleTheme} />
+          <IconButton icon={Bell} label="Client feedback" badge={unread} onClick={() => nav('/review')} />
+          <Button variant="primary" icon={Plus} onClick={() => openComposer()} className="max-md:hidden">
+            New task
+          </Button>
+        </div>
       </div>
     </header>
   );

@@ -5,6 +5,7 @@ import { STAGES } from '@/lib/constants';
 import { useStudio } from '@/store/studio';
 import { useUi } from '@/store/ui';
 import { cn, fmtMinutes, sum } from '@/lib/utils';
+import { stageTile } from '@/components/ui';
 import { TaskCard } from './TaskCard';
 
 /**
@@ -39,8 +40,8 @@ export function KanbanBoard({ tasks, projectId }: { tasks: Task[]; projectId?: s
   };
 
   return (
-    <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
-      <div className="grid min-w-[1140px] grid-cols-6 gap-2.5">
+    <div className="-mx-4 snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4 pb-4 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6">
+      <div className="grid w-max grid-flow-col auto-cols-[82vw] gap-3 sm:auto-cols-[320px] 2xl:w-full 2xl:min-w-[1320px] 2xl:auto-cols-fr">
         {STAGES.map((s) => {
           const col = byStage(s.id);
           const est = sum(col, (t) => t.estimateMinutes);
@@ -60,22 +61,21 @@ export function KanbanBoard({ tasks, projectId }: { tasks: Task[]; projectId?: s
                 if (!e.currentTarget.contains(e.relatedTarget as Node)) setTarget((t) => (t?.stage === s.id ? null : t));
               }}
               onDrop={drop}
-              className={cn('flex min-h-[60vh] flex-col transition-colors', isTarget && dragId && 'bg-accent/[0.04]')}
+              className={cn('flex min-h-[60vh] snap-start flex-col rounded-[26px] bg-card-2/70 p-2.5 transition-colors dark:bg-neutral-900/50', isTarget && dragId && 'bg-lav')}
             >
-              <header className="hairline mb-3 border-t-2 border-t-neutral-900 pt-2.5 dark:border-t-neutral-100">
-                <div className="flex items-baseline gap-2">
-                  <span className="num font-mono text-[11px] text-neutral-400">{s.index}</span>
-                  <h2 className="flex-1 truncate text-[12.5px] font-semibold tracking-tight">{s.label}</h2>
-                  <span className="num text-[12px] text-neutral-500">{col.length}</span>
-                  <button
-                    onClick={() => openComposer({ stage: s.id, projectId })}
-                    className="flex size-5 items-center justify-center text-neutral-400 hover:text-accent"
-                    aria-label={`Add task to ${s.label}`}
-                  >
-                    <Plus className="size-3.5" />
-                  </button>
+              <header className="mb-2.5 flex items-center gap-2.5 px-1.5 pt-1">
+                <span className={cn('tile-ink num flex size-8 shrink-0 items-center justify-center rounded-xl text-[13px] font-bold', stageTile(s.id))}>{col.length}</span>
+                <div className="min-w-0 flex-1 leading-tight">
+                  <h2 className="truncate text-[14px] font-bold tracking-tight">{s.label}</h2>
+                  <p className="num text-[11.5px] text-ink-3">{est ? `${fmtMinutes(est)} estimated` : 'No estimate'}</p>
                 </div>
-                <p className="num mt-0.5 pl-6 text-[11px] text-neutral-400">{est ? `${fmtMinutes(est)} est.` : '—'}</p>
+                <button
+                  onClick={() => openComposer({ stage: s.id, projectId })}
+                  className="flex size-8 items-center justify-center rounded-full bg-card text-ink-2 shadow-soft hover:text-accent"
+                  aria-label={`Add task to ${s.label}`}
+                >
+                  <Plus className="size-4" />
+                </button>
               </header>
               <div data-colbody="1" className="flex flex-1 flex-col gap-2">
                 {col.map((t) => (
@@ -102,7 +102,7 @@ export function KanbanBoard({ tasks, projectId }: { tasks: Task[]; projectId?: s
                 {col.length === 0 && !dragId && (
                   <button
                     onClick={() => openComposer({ stage: s.id, projectId })}
-                    className="hairline flex h-20 items-center justify-center border border-dashed text-[12px] text-neutral-400 hover:border-accent hover:text-accent"
+                    className="flex h-24 items-center justify-center rounded-[22px] border-2 border-dashed border-line text-[13px] font-medium text-ink-3 hover:border-accent hover:text-accent"
                   >
                     Drop or add task
                   </button>
@@ -117,4 +117,4 @@ export function KanbanBoard({ tasks, projectId }: { tasks: Task[]; projectId?: s
   );
 }
 
-const DropLine = () => <div className="my-1 h-[2px] w-full bg-accent shadow-[0_0_0_2px_rgba(99,102,241,0.15)]" />;
+const DropLine = () => <div className="my-1 h-1 w-full rounded-full bg-accent" />;

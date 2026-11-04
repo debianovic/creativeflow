@@ -41,6 +41,8 @@ export interface Repository {
   subscribe(onChange: (e: ChangeEvent) => void): () => void;
   /** Wipe & reseed demo data. */
   reset(): Promise<Collections>;
+  /** Restore a full backup (JSON export). */
+  replaceAll(data: Collections): Promise<Collections>;
 }
 
 const emptyCollections = (): Collections =>
@@ -116,6 +118,12 @@ class MockRepository implements Repository {
     return structuredClone(this.db);
   }
 
+  async replaceAll(data: Collections) {
+    this.db = { ...emptyCollections(), ...data };
+    this.persist();
+    return structuredClone(this.db);
+  }
+
   private persist() {
     storage.set(DB_KEY, this.db);
   }
@@ -177,7 +185,11 @@ class SupabaseRepository implements Repository {
 
   /** Inserts the demo dataset (upsert by id — safe to run twice). */
   async reset() {
-    const seed = createSeed();
+    return this.replaceAll(createSeed());
+  }
+
+  /** Upserts every row of a backup, parents before children. */
+  async replaceAll(seed: Collections) {
     for (const t of TABLES) {
       const rows = (seed[t] as object[]).map(rowToDb);
       if (rows.length) {

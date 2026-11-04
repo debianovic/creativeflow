@@ -83,13 +83,13 @@ export function ImageReview({
           </div>
         </div>
       </div>
-      <div className="hairline absolute right-3 bottom-3 flex items-center border bg-white dark:bg-neutral-900">
-        <button className="flex size-8 items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} aria-label="Zoom out"><Minus className="size-3.5" /></button>
+      <div className="absolute right-3 bottom-3 flex items-center overflow-hidden rounded-full bg-card shadow-soft">
+        <button className="flex size-9 items-center justify-center hover:bg-card-2" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} aria-label="Zoom out"><Minus className="size-3.5" /></button>
         <span className="num w-12 text-center text-[11.5px]">{Math.round(zoom * 100)}%</span>
-        <button className="flex size-8 items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => setZoom((z) => Math.min(3, z + 0.25))} aria-label="Zoom in"><Plus className="size-3.5" /></button>
-        <button className="hairline flex size-8 items-center justify-center border-l hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => setZoom(1)} aria-label="Fit"><Scan className="size-3.5" /></button>
+        <button className="flex size-9 items-center justify-center hover:bg-card-2" onClick={() => setZoom((z) => Math.min(3, z + 0.25))} aria-label="Zoom in"><Plus className="size-3.5" /></button>
+        <button className="flex size-9 items-center justify-center hover:bg-card-2" onClick={() => setZoom(1)} aria-label="Fit"><Scan className="size-3.5" /></button>
       </div>
-      <p className="pointer-events-none absolute bottom-3 left-3 bg-white/90 px-2 py-1 text-[11.5px] text-neutral-600 dark:bg-neutral-900/90 dark:text-neutral-400">Click anywhere on the artboard to drop a pin</p>
+      <p className="pointer-events-none absolute bottom-3 left-3 hidden rounded-full bg-card/90 px-3 py-1.5 text-[12px] text-ink-2 sm:block">Click anywhere on the artboard to drop a pin</p>
     </div>
   );
 }

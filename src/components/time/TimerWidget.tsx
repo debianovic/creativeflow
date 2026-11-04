@@ -12,16 +12,16 @@ export function TimerWidget() {
   if (!timer) return null;
   const task = data.tasks.find((t) => t.id === timer.taskId);
   return (
-    <div className="animate-in flex h-8 items-center gap-0 overflow-hidden rounded-[3px] border border-accent/40 bg-accent/10">
-      <button onClick={() => openTask(timer.taskId)} className="flex h-full items-center gap-2 pr-2 pl-2.5 text-left hover:bg-accent/10">
+    <div className="animate-in flex h-10 items-center gap-0 overflow-hidden rounded-full bg-lav">
+      <button onClick={() => openTask(timer.taskId)} className="flex h-full items-center gap-2 pr-2 pl-3.5 text-left">
         <span className="relative flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
           <span className="relative inline-flex size-2 rounded-full bg-accent" />
         </span>
         <span className="num font-mono text-[12px] font-medium text-accent">{fmtStopwatch(now - timer.startedAt)}</span>
-        <span className="hidden max-w-[160px] truncate text-[12px] text-neutral-600 md:inline dark:text-neutral-300">{task?.title}</span>
+        <span className="hidden max-w-[160px] truncate text-[12.5px] font-medium text-ink-2 lg:inline">{task?.title}</span>
       </button>
-      <button onClick={() => stopTimer()} className="flex h-full items-center border-l border-accent/30 px-2 text-accent hover:bg-accent hover:text-white" aria-label="Stop timer" title="Stop & log time">
+      <button onClick={() => stopTimer()} className="mr-1 flex size-8 items-center justify-center rounded-full bg-accent text-white" aria-label="Stop timer" title="Stop & log time">
         <Square className="size-3 fill-current" />
       </button>
     </div>
@@ -42,8 +42,8 @@ export function TaskTimerButton({ taskId, compact }: { taskId: string; compact?:
       }}
       className={
         running
-          ? 'inline-flex h-8 items-center gap-2 rounded-[3px] bg-accent px-3 text-[12px] font-medium text-white hover:bg-accent-hover'
-          : 'inline-flex h-8 items-center gap-2 rounded-[3px] border border-neutral-200 px-3 text-[12px] font-medium hover:border-accent hover:text-accent dark:border-neutral-800'
+          ? 'inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-[13px] font-semibold text-white hover:bg-accent-hover'
+          : 'inline-flex h-10 items-center gap-2 rounded-full bg-pill px-4 text-[13px] font-semibold text-pill-ink hover:opacity-90'
       }
     >
       {running ? <Square className="size-3 fill-current" /> : <span className="size-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-current" />}

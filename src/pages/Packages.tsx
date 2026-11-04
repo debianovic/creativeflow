@@ -6,7 +6,7 @@ import { useStudio } from '@/store/studio';
 import { useToast } from '@/store/toast';
 import { useLookups, usePackageFinance } from '@/hooks/useDerived';
 import { MILESTONE_LABEL } from '@/lib/constants';
-import { Button, Label, Modal, PageHeader, Progress, Segmented, Skeleton } from '@/components/ui';
+import { Button, Label, Modal, PageHeader, Progress, Segmented, Skeleton, StatTile } from '@/components/ui';
 import { addDays, cn, daysUntil, dueLabel, fmtMoney, sum, toISODate, uid } from '@/lib/utils';
 
 export default function Packages() {
@@ -31,26 +31,12 @@ export default function Packages() {
         actions={<Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>New package</Button>}
       />
 
-      {/* Summary + stacked bar */}
-      <section className="hairline surface border">
-        <dl className="grid grid-cols-2 md:grid-cols-4">
-          {[
-            ['Contracted', contracted, 'text-neutral-900 dark:text-neutral-100'],
-            ['Received', received, 'text-emerald-600 dark:text-emerald-400'],
-            ['Balance due', due, 'text-urgent'],
-            ['Scheduled', pending, 'text-neutral-500'],
-          ].map(([label, v, cls], i) => (
-            <div key={label as string} className={cn('hairline p-4', i < 3 && 'md:border-r', i % 2 === 0 && 'border-r', i < 2 && 'border-b md:border-b-0')}>
-              <dt className="eyebrow mb-2">{label}</dt>
-              <dd className={cn('num text-[26px] leading-none font-semibold tracking-tight', cls as string)}>{fmtMoney(v as number)}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="flex h-2">
-          <div className="bg-emerald-500" style={{ width: `${(received / (contracted || 1)) * 100}%` }} />
-          <div className="bg-urgent" style={{ width: `${(due / (contracted || 1)) * 100}%` }} />
-          <div className="flex-1 bg-neutral-200 dark:bg-neutral-800" />
-        </div>
+      {/* Summary */}
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <StatTile tone="lav" value={fmtMoney(contracted, 'USD', true)} label="Contracted" sub={`${rows.length} packages`} />
+        <StatTile tone="mint" value={fmtMoney(received, 'USD', true)} label="Received" sub={`${Math.round((received / (contracted || 1)) * 100)}% collected`} />
+        <StatTile tone="rose" value={fmtMoney(due, 'USD', true)} label="Balance due" sub="invoiced, unpaid" />
+        <StatTile tone="sky" value={fmtMoney(pending, 'USD', true)} label="Scheduled" sub="future milestones" />
       </section>
 
       <Segmented value={tab} onChange={setTab} options={[{ value: 'open', label: 'Open balance' }, { value: 'settled', label: 'Settled' }, { value: 'all', label: 'All' }]} className="[&_span]:!inline" />
@@ -60,9 +46,9 @@ export default function Packages() {
         {visible.map(({ pkg, milestones, paid, progress }) => {
           const c = clients.get(pkg.clientId);
           return (
-            <article key={pkg.id} className="hairline surface flex flex-col border">
-              <header className="hairline flex items-start gap-3 border-b p-4">
-                <span className="mt-1 size-2.5 shrink-0" style={{ background: c?.accent }} />
+            <article key={pkg.id} className="card flex flex-col overflow-hidden">
+              <header className="flex items-start gap-3 border-b border-line p-5">
+                <span className="mt-1 size-2.5 shrink-0 rounded-full" style={{ background: c?.accent }} />
                 <div className="min-w-0 flex-1">
                   <Link to={`/clients/${pkg.clientId}`} className="eyebrow hover:text-accent">{c?.company}</Link>
                   <h3 className="mt-1 text-[16px] leading-snug font-semibold tracking-tight">{pkg.name}</h3>
@@ -74,7 +60,7 @@ export default function Packages() {
               </header>
 
               {/* Deliverable items */}
-              <div className="hairline border-b p-4">
+              <div className="border-b border-line p-5">
                 <div className="mb-2 flex items-baseline justify-between">
                   <p className="eyebrow">Deliverables</p>
                   <p className="num text-[12px] text-neutral-500">{Math.round(progress * 100)}%</p>
@@ -107,7 +93,7 @@ export default function Packages() {
               </div>
 
               {/* Milestones */}
-              <div className="flex-1 p-4">
+              <div className="flex-1 p-5">
                 <p className="eyebrow mb-2">Payment milestones</p>
                 <div className="mb-3 flex h-1.5 gap-px">
                   {milestones.map((m) => (

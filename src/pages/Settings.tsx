@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Database, LogOut, RefreshCw } from 'lucide-react';
+import { Database, Download, LogOut, RefreshCw, Upload } from 'lucide-react';
+import type { Collections } from '@/types';
+import { TABLES } from '@/lib/repository';
+import { useToast } from '@/store/toast';
 import { useStudio } from '@/store/studio';
 import { useUi } from '@/store/ui';
 import { supabase } from '@/lib/supabase';
@@ -8,14 +11,36 @@ import { Avatar, Button, Kbd, Label, PageHeader, Panel, Segmented } from '@/comp
 import { isMac } from '@/hooks/useHotkeys';
 
 export default function Settings() {
-  const { studioName, setStudioName, me, setMe, data, mode, resetDemo, upsert } = useStudio();
+  const { studioName, setStudioName, me, setMe, data, mode, resetDemo, upsert, importData } = useStudio();
+  const { toast } = useToast();
+
+  const exportBackup = () => {
+    const blob = new Blob([JSON.stringify({ app: 'creativeflow', version: 2, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `creativeflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Backup downloaded', { tone: 'success' });
+  };
+
+  const importBackup = async (file: File) => {
+    try {
+      const json = JSON.parse(await file.text());
+      const payload = (json.data ?? json) as Collections;
+      if (!TABLES.every((t) => Array.isArray(payload[t]))) throw new Error('This file is not a CreativeFlow backup.');
+      await importData(payload);
+    } catch (e) {
+      toast('Import failed', { tone: 'error', detail: (e as Error).message });
+    }
+  };
   const { theme, toggleTheme } = useUi();
   const [name, setName] = useState(studioName);
   const [confirm, setConfirm] = useState(false);
 
   return (
     <div className="max-w-4xl space-y-6">
-      <PageHeader index="08 — Settings" title="Studio settings" />
+      <PageHeader index="Settings" title="Studio settings" />
 
       <Panel title="Studio" bodyClass="grid gap-4 p-5 sm:grid-cols-2">
         <div>
@@ -39,7 +64,7 @@ export default function Settings() {
       <Panel title="Team & rates">
         <table className="w-full text-[13px]">
           <thead>
-            <tr className="hairline border-b">
+            <tr className="border-line border-b">
               <th className="eyebrow h-9 px-4 text-left font-medium">Member</th>
               <th className="eyebrow h-9 px-3 text-left font-medium">Role</th>
               <th className="eyebrow h-9 px-3 text-right font-medium">Rate / h</th>
@@ -48,7 +73,7 @@ export default function Settings() {
           </thead>
           <tbody>
             {data.members.map((m) => (
-              <tr key={m.id} className="hairline border-b last:border-b-0">
+              <tr key={m.id} className="border-line border-b last:border-b-0">
                 <td className="h-11 px-4"><span className="flex items-center gap-2"><Avatar member={m} size="xs" />{m.name}</span></td>
                 <td className="px-3 text-neutral-500">{ROLE_LABEL[m.role]}</td>
                 <td className="px-3 text-right">
@@ -71,8 +96,8 @@ export default function Settings() {
               <p><b>Supabase</b> — Postgres with row-level security and realtime sync across every open tab and client portal.</p>
             ) : (
               <>
-                <p><b>Mock Mode</b> — everything is saved in this browser and synced live between tabs. To go multi-user, add these to <code className="font-mono text-[12px]">.env.local</code> and run the migration in <code className="font-mono text-[12px]">supabase/migrations</code>:</p>
-                <pre className="hairline mt-2 overflow-x-auto border bg-neutral-50 p-3 font-mono text-[12px] dark:bg-neutral-950">VITE_SUPABASE_URL=https://xyz.supabase.co{'\n'}VITE_SUPABASE_ANON_KEY=eyJhbGciOi…</pre>
+                <p><b>Local mode</b> — everything is saved in this browser and synced live between tabs. Export a backup to move data to another device. To go multi-user, add these to <code className="font-mono text-[12px]">.env.local</code> and run the migration in <code className="font-mono text-[12px]">supabase/migrations</code>:</p>
+                <pre className="border-line mt-2 overflow-x-auto border bg-neutral-50 p-3 font-mono text-[12px] dark:bg-neutral-950">VITE_SUPABASE_URL=https://xyz.supabase.co{'\n'}VITE_SUPABASE_ANON_KEY=eyJhbGciOi…</pre>
               </>
             )}
           </div>
@@ -88,6 +113,11 @@ export default function Settings() {
           ) : (
             <Button icon={RefreshCw} onClick={() => setConfirm(true)}>{mode === 'mock' ? 'Reset demo data' : 'Seed demo data'}</Button>
           )}
+          <Button icon={Download} onClick={exportBackup}>Export backup</Button>
+          <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-4 text-[13.5px] font-semibold hover:bg-card-2">
+            <Upload className="size-4" /> Import backup
+            <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => e.target.files?.[0] && importBackup(e.target.files[0])} />
+          </label>
           {supabase && <Button icon={LogOut} variant="ghost" onClick={() => supabase!.auth.signOut()}>Sign out</Button>}
         </div>
       </Panel>

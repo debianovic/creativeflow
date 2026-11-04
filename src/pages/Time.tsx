@@ -5,7 +5,7 @@ import { useUi } from '@/store/ui';
 import { useToast } from '@/store/toast';
 import { useLookups } from '@/hooks/useDerived';
 import { useNow } from '@/hooks/useHotkeys';
-import { Avatar, Button, Label, PageHeader, Panel, Segmented, Skeleton } from '@/components/ui';
+import { Avatar, Button, Label, PageHeader, Panel, Segmented, Skeleton, StatTile } from '@/components/ui';
 import { CompareBar } from '@/components/charts/Charts';
 import { addDays, cn, fmtDate, fmtMinutes, fmtMoney, fmtStopwatch, sum, toISODate, today } from '@/lib/utils';
 
@@ -54,20 +54,12 @@ export default function Time() {
         actions={<Segmented value={range} onChange={setRange} options={[{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }]} className="[&_span]:!inline" />}
       />
 
-      <dl className="hairline grid grid-cols-2 border-y md:grid-cols-4 md:border">
-        {[
-          ['Tracked', fmtMinutes(total), `${inRange.length} entries`],
-          ['Billable', `${total ? Math.round((billable / total) * 100) : 0}%`, fmtMinutes(billable)],
-          ['Billable value', fmtMoney(value), 'at member rates'],
-          ['Over estimate', `${overruns}/${accuracy.length}`, 'tasks with time'],
-        ].map(([l, v, s], i) => (
-          <div key={l} className={cn('hairline p-4', i % 2 === 0 && 'border-r', i < 2 && 'border-b md:border-b-0', i === 1 && 'md:border-r', i === 2 && 'md:border-r')}>
-            <dt className="eyebrow mb-2">{l}</dt>
-            <dd className="num text-[26px] leading-none font-semibold tracking-tight">{v}</dd>
-            <dd className="num mt-1 text-[11.5px] text-neutral-500">{s}</dd>
-          </div>
-        ))}
-      </dl>
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <StatTile tone="lav" value={fmtMinutes(total)} label="Tracked" sub={`${inRange.length} entries`} />
+        <StatTile tone="mint" value={`${total ? Math.round((billable / total) * 100) : 0}%`} label="Billable" sub={fmtMinutes(billable)} />
+        <StatTile tone="sky" value={fmtMoney(value, 'USD', true)} label="Billable value" sub="at member rates" />
+        <StatTile tone="peach" value={`${overruns}/${accuracy.length}`} label="Over estimate" sub="tasks with time" />
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-[400px_minmax(0,1fr)]">
         <div className="space-y-6">
@@ -106,7 +98,7 @@ export default function Time() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-[13px]">
               <thead>
-                <tr className="hairline border-b">
+                <tr className="border-line border-b">
                   <th className="eyebrow h-9 px-4 text-left font-medium">Member</th>
                   {week.map((d) => (
                     <th key={d} className={cn('eyebrow num h-9 px-2 text-right font-medium', d === today() && 'text-accent')}>
@@ -121,7 +113,7 @@ export default function Time() {
                 {sheet.map(({ m, cells }) => {
                   const tot = sum(cells, (c) => c);
                   return (
-                    <tr key={m.id} className="hairline border-b last:border-b-0">
+                    <tr key={m.id} className="border-line border-b last:border-b-0">
                       <td className="h-11 px-4">
                         <span className="flex items-center gap-2"><Avatar member={m} size="xs" />{m.name.split(' ')[0]}</span>
                       </td>
@@ -152,7 +144,7 @@ export default function Time() {
           <ul>
             {accuracy.slice(0, 10).map(({ t, est, act }) => (
               <li key={t.id}>
-                <button onClick={() => openTask(t.id)} className="hairline grid w-full grid-cols-[minmax(0,1fr)_120px_64px] items-center gap-3 border-b px-4 py-2.5 text-left hover:bg-neutral-50 dark:hover:bg-neutral-900">
+                <button onClick={() => openTask(t.id)} className="border-line grid w-full grid-cols-[minmax(0,1fr)_72px_44px] sm:grid-cols-[minmax(0,1fr)_120px_64px] items-center gap-3 border-b px-4 py-2.5 text-left hover:bg-neutral-50 dark:hover:bg-neutral-900">
                   <span className="min-w-0">
                     <span className="block truncate text-[13px]">{t.title}</span>
                     <span className="num font-mono text-[11px] text-neutral-500">{projects.get(t.projectId)?.code} · {clients.get(projects.get(t.projectId)?.clientId ?? '')?.company}</span>
@@ -170,7 +162,7 @@ export default function Time() {
             {recent.map((e) => {
               const t = tasks.get(e.taskId);
               return (
-                <li key={e.id} className="hairline group flex h-11 items-center gap-3 border-b px-4 text-[13px] last:border-b-0">
+                <li key={e.id} className="border-line group flex h-11 items-center gap-3 border-b px-4 text-[13px] last:border-b-0">
                   <Avatar member={members.get(e.memberId)} size="xs" />
                   <button onClick={() => t && openTask(t.id)} className="min-w-0 flex-1 truncate text-left hover:text-accent">
                     {t?.title ?? 'Deleted task'}

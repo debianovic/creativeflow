@@ -72,6 +72,7 @@ interface StudioApi extends State {
   remove: (table: TableName, id: string) => void;
   reload: () => void;
   resetDemo: () => Promise<void>;
+  importData: (c: Collections) => Promise<void>;
 
   moveTask: (taskId: string, stage: Stage, beforeId?: string | null) => void;
   createTask: (t: Omit<Task, 'id' | 'createdAt' | 'position'>) => Task;
@@ -281,6 +282,19 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     }
   }, [toast, fail]);
 
+  const importData = useCallback(
+    async (c: Collections) => {
+      try {
+        const fresh = await repository.replaceAll(c);
+        dispatch({ type: 'loaded', data: fresh });
+        toast('Backup restored', { tone: 'success' });
+      } catch (e) {
+        fail(e);
+      }
+    },
+    [toast, fail],
+  );
+
   const value = useMemo<StudioApi>(
     () => ({
       ...state,
@@ -300,6 +314,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       remove,
       reload: () => setNonce((n) => n + 1),
       resetDemo,
+      importData,
       moveTask,
       createTask,
       updateTask,
@@ -312,7 +327,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       logTime,
       setMilestoneStatus,
     }),
-    [state, viewer, me, studioName, upsert, remove, resetDemo, moveTask, createTask, updateTask, deleteTask, addComment, toggleResolved, timer, startTimer, stopTimer, logTime, setMilestoneStatus],
+    [state, viewer, me, studioName, upsert, remove, resetDemo, importData, moveTask, createTask, updateTask, deleteTask, addComment, toggleResolved, timer, startTimer, stopTimer, logTime, setMilestoneStatus],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

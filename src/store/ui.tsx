@@ -27,9 +27,9 @@ const Ctx = createContext<UiApi | null>(null);
 export function UiProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      return localStorage.getItem('cf.theme') === 'light' ? 'light' : 'dark';
+      return localStorage.getItem('cf.theme') === 'dark' ? 'dark' : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
   const [sidebarCollapsed, setCollapsed] = useState(() => storage.get('sidebar', false));
@@ -40,7 +40,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#fafafa');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d0e12' : '#f3f4f8');
     try {
       localStorage.setItem('cf.theme', theme);
     } catch {

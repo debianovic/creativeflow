@@ -45,10 +45,10 @@ export default function Review() {
           />
         }
       />
-      <div className="grid grid-cols-1 hairline border-t border-l sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {status === 'loading' &&
           Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="hairline border-r border-b bg-white p-4 dark:bg-neutral-950">
+            <div key={i} className="card p-4">
               <Skeleton className="mb-3 aspect-[16/10]" />
               <Skeleton className="mb-2 h-4 w-2/3" />
               <Skeleton className="h-3 w-1/3" />
@@ -59,13 +59,13 @@ export default function Review() {
           const c = p ? clients.get(p.clientId) : undefined;
           const preview = resolvePreview(latest!.previewUrl);
           return (
-            <Link key={a.id} to={`/review/${a.id}`} className="group hairline border-r border-b bg-white p-4 transition-colors hover:bg-neutral-50 dark:bg-neutral-950 dark:hover:bg-neutral-900">
-              <div className="relative mb-3 aspect-[16/10] overflow-hidden bg-neutral-100 dark:bg-neutral-900">
+            <Link key={a.id} to={`/review/${a.id}`} className="group card p-4 transition-transform hover:-translate-y-0.5">
+              <div className="relative mb-3 aspect-[16/10] overflow-hidden rounded-2xl bg-card-2">
                 {a.kind === 'image' && <img src={preview} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
                 {a.kind === 'video' && (
                   <>
                     <video src={preview + '#t=19'} muted preload="metadata" className="size-full object-cover" />
-                    <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/75 px-1.5 py-0.5 text-[10.5px] text-white">
+                    <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[10.5px] text-white">
                       <Film className="size-3" /> Video
                     </span>
                   </>
@@ -75,7 +75,7 @@ export default function Review() {
                     <FileText className="size-8 text-neutral-400" strokeWidth={1.25} />
                   </div>
                 )}
-                <span className="num absolute top-2 right-2 bg-white px-1.5 py-0.5 font-mono text-[10.5px] text-neutral-900">{latest!.label}</span>
+                <span className="num absolute top-2.5 right-2.5 rounded-full bg-white/95 px-2 py-0.5 font-mono text-[10.5px] text-neutral-900">{latest!.label}</span>
               </div>
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
@@ -97,7 +97,7 @@ export default function Review() {
             </Link>
           );
         })}
-        {status === 'ready' && rows.length === 0 && <div className="col-span-full hairline border-r border-b bg-white p-10 text-center text-[13px] text-neutral-500 dark:bg-neutral-950">Nothing here.</div>}
+        {status === 'ready' && rows.length === 0 && <div className="col-span-full card p-10 text-center text-[13px] text-neutral-500">Nothing here.</div>}
       </div>
     </div>
   );

@@ -70,14 +70,14 @@ export default function Clients() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 hairline border-t border-l md:grid-cols-2 xl:grid-cols-3">
-        {status === 'loading' && Array.from({ length: 6 }, (_, i) => <div key={i} className="hairline border-r border-b bg-white p-5 dark:bg-neutral-950"><Skeleton className="mb-4 h-5 w-1/2" /><Skeleton className="h-16" /></div>)}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {status === 'loading' && Array.from({ length: 6 }, (_, i) => <div key={i} className="card p-5"><Skeleton className="mb-4 h-5 w-1/2" /><Skeleton className="h-16" /></div>)}
         {list.map((c) => {
           const s = stats.get(c.id)!;
           return (
-            <Link key={c.id} to={`/clients/${c.id}`} className="group hairline border-r border-b bg-white p-5 transition-colors hover:bg-neutral-50 dark:bg-neutral-950 dark:hover:bg-neutral-900">
+            <Link key={c.id} to={`/clients/${c.id}`} className="group card p-5 transition-transform hover:-translate-y-0.5">
               <div className="mb-5 flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center text-[15px] font-semibold text-white" style={{ background: c.accent }}>
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl text-[16px] font-bold text-white" style={{ background: c.accent }}>
                   {c.company[0]}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -91,13 +91,13 @@ export default function Clients() {
                 <Stat label="Billed" value={fmtMoney(s.billed, 'USD', true)} />
                 <Stat label="Open" value={fmtMoney(s.outstanding, 'USD', true)} accent={s.outstanding > 0} />
               </dl>
-              <p className="hairline mt-5 border-t pt-3 text-[11.5px] text-neutral-500">
+              <p className="mt-5 rounded-full bg-card-2 px-3 py-2 text-[12px] text-ink-3">
                 {s.lastLog ? <>Last contact · {s.lastLog.channel} · {relTime(s.lastLog.at)}</> : 'No contact logged'}
               </p>
             </Link>
           );
         })}
-        {status === 'ready' && list.length === 0 && <div className="col-span-full hairline border-r border-b bg-white p-10 text-center text-[13px] text-neutral-500 dark:bg-neutral-950">No clients match.</div>}
+        {status === 'ready' && list.length === 0 && <div className="col-span-full card p-10 text-center text-[13px] text-neutral-500">No clients match.</div>}
       </div>
       <AddClientModal open={adding} onClose={() => setAdding(false)} />
     </div>

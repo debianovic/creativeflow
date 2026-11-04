@@ -56,7 +56,7 @@ export function TaskComposer() {
   return (
     <Modal open={!!composer} onClose={closeComposer} title="New task" width="max-w-xl">
       <form onSubmit={submit}>
-        <div className="space-y-4 p-4">
+        <div className="space-y-4 px-5 pb-3">
           <input
             autoFocus
             value={f.title}
@@ -81,8 +81,8 @@ export function TaskComposer() {
                   key={s.id}
                   onClick={() => set('service', s.id)}
                   className={cn(
-                    'hairline inline-flex h-7 items-center gap-1.5 border px-2.5 text-[12px] transition-colors',
-                    f.service === s.id ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900' : 'hover:border-neutral-400',
+                    'chip h-9',
+                    f.service === s.id && 'chip-on',
                   )}
                 >
                   <span className="size-1.5" style={{ background: s.hue }} />
@@ -128,7 +128,7 @@ export function TaskComposer() {
             </div>
           </div>
         </div>
-        <div className="hairline flex items-center justify-end gap-2 border-t px-4 py-3">
+        <div className="flex flex-wrap items-center justify-end gap-2 px-5 pt-2 pb-5">
           <Button type="button" variant="ghost" onClick={closeComposer}>Cancel</Button>
           <Button type="button" onClick={(e) => submit(e, true)} disabled={!f.title.trim()}>Create & open</Button>
           <Button type="submit" variant="primary" disabled={!f.title.trim()}>Create task</Button>

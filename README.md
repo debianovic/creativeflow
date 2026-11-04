@@ -1,12 +1,24 @@
 # CreativeFlow
 
-Production management for design, motion and video studios — Linear-grade task flow, a client portal, timestamped / pin-point review, CRM, fixed-price packages and time tracking. Swiss-style UI: hairline grid, type-led hierarchy, one accent (`#6366f1`).
+Production management for design, motion and video studios — task flow, a client portal, timestamped / pin-point review, CRM, fixed-price packages and time tracking.
+
+**Live:** https://debianovic.github.io/creativeflow/
+
+UI: soft cards, pastel stat tiles, pill controls, indigo accent. Fully responsive:
+- **Phone** — greeting header, floating bottom tab bar with a central **+**, bottom-sheet dialogs, swipeable boards and chip filters, compact calendar with agenda.
+- **Tablet** — icon rail navigation, two-column grids.
+- **Laptop / desktop** — full sidebar (collapsible with `[`), side-panel task details, multi-column dashboard.
+- **Installable (PWA)** — "Add to Home Screen" on iOS/Android or "Install" in Chrome/Edge; works offline after the first visit.
 
 ```
 npm install
 npm run dev        # http://localhost:5173 — runs instantly in Mock Mode
 npm run build      # typecheck + production build to /dist
 ```
+
+## Data & backups
+
+In local mode data lives in the browser. **Settings → Export backup** downloads a JSON file; **Import backup** restores it on another device. For shared, multi-user data connect Supabase (below) and add `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` as GitHub repository secrets — the Pages workflow picks them up on the next push.
 
 ## Modes
 

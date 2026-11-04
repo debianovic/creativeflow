@@ -5,7 +5,7 @@ import { PRIORITIES, STAGES } from '@/lib/constants';
 import { useLookups } from '@/hooks/useDerived';
 import { useStudio } from '@/store/studio';
 import { useUi } from '@/store/ui';
-import { Avatar, PriorityFlag, ServiceTag } from '@/components/ui';
+import { Avatar, PriorityFlag, ServiceTag, stageTile } from '@/components/ui';
 import { cn, daysUntil, dueLabel, fmtMinutes } from '@/lib/utils';
 
 type SortKey = 'title' | 'due' | 'priority' | 'est' | 'tracked' | 'delta';
@@ -47,9 +47,45 @@ export function ListView({ tasks }: { tasks: Task[] }) {
   );
 
   return (
-    <div className="hairline surface -mx-4 overflow-x-auto border-y sm:mx-0 sm:border">
+    <>
+    {/* Phone & small tablet: grouped cards */}
+    <div className="space-y-6 md:hidden">
+      {STAGES.map((s) => {
+        const rows = sorted.filter((t) => t.stage === s.id);
+        if (!rows.length) return null;
+        return (
+          <section key={s.id}>
+            <h3 className="mb-2 flex items-center gap-2 px-1 text-[15px] font-bold">
+              <span className={cn('tile-ink num flex size-7 items-center justify-center rounded-lg text-[12px]', stageTile(s.id))}>{rows.length}</span>
+              {s.label}
+            </h3>
+            <div className="card divide-y divide-line overflow-hidden">
+              {rows.map((t) => {
+                const c = clients.get(projects.get(t.projectId)?.clientId ?? '');
+                const late = daysUntil(t.dueDate) < 0 && t.stage !== 'approved';
+                return (
+                  <button key={t.id} onClick={() => openTask(t.id)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-card-2">
+                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: c?.accent }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14.5px] font-semibold">{t.title}</span>
+                      <span className="mt-0.5 flex items-center gap-2 text-[12.5px] text-ink-3">
+                        <span className="truncate">{c?.company}</span>·<span className={cn('num shrink-0', late && 'font-semibold text-rose-ink')}>{dueLabel(t.dueDate)}</span>
+                      </span>
+                    </span>
+                    <PriorityFlag priority={t.priority} />
+                    <Avatar member={t.assigneeId ? members.get(t.assigneeId) : null} size="xs" />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <div className="card hidden overflow-x-auto md:block">
       <table className="w-full min-w-[980px] border-collapse text-[13px]">
-        <thead className="hairline sticky top-0 border-b bg-neutral-50 dark:bg-neutral-950">
+        <thead className="border-b border-line">
           <tr>
             <H k="title" className="w-[34%] pl-4">Task</H>
             <H>Project</H>
@@ -67,7 +103,7 @@ export function ListView({ tasks }: { tasks: Task[] }) {
           const isCollapsed = collapsed.has(s.id);
           return (
             <tbody key={s.id}>
-              <tr className="hairline border-b bg-neutral-50/60 dark:bg-neutral-900/40">
+              <tr className="border-b border-line bg-card-2/60">
                 <td colSpan={9} className="h-8 px-4">
                   <button
                     onClick={() => setCollapsed((c) => { const n = new Set(c); n.has(s.id) ? n.delete(s.id) : n.add(s.id); return n; })}
@@ -91,9 +127,9 @@ export function ListView({ tasks }: { tasks: Task[] }) {
                     <tr
                       key={t.id}
                       onClick={() => openTask(t.id)}
-                      className="hairline group cursor-pointer border-b transition-colors last:border-b-0 hover:bg-neutral-50 dark:hover:bg-neutral-900"
+                      className="group cursor-pointer border-b border-line transition-colors last:border-b-0 hover:bg-card-2"
                     >
-                      <td className="h-10 py-0 pr-3 pl-4">
+                      <td className="h-12 py-0 pr-3 pl-4">
                         <div className="flex items-center gap-2.5">
                           <select
                             value={t.stage}
@@ -133,5 +169,6 @@ export function ListView({ tasks }: { tasks: Task[] }) {
         })}
       </table>
     </div>
+    </>
   );
 }
