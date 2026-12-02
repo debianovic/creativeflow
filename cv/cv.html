@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Mircəlal Muradlı — CV</title>
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  :root{
+    --ink:#30313B;      /* sol paneldən götürülmüş tünd rəng */
+    --text:#3D3E48;
+    --muted:#7A7B86;
+    --rule:#E3E3E8;
+    --ff-display:"Helvetica Now Display","HelveticaNowDisplay","FreeSans","Nimbus Sans","Helvetica Neue","Helvetica",Arial,sans-serif;
+    --ff-text:"Helvetica Now Text","HelveticaNowText","FreeSans","Nimbus Sans","Helvetica Neue","Helvetica",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#fff}
+  .page{position:relative;width:1414px;height:2000px;overflow:hidden;
+        background:#fff url(sidebar.png) 0 0/1414px 2000px no-repeat;}
+  .main{position:absolute;left:497px;top:0;right:0;bottom:0;
+        padding:118px 76px 96px 72px;
+        font-family:var(--ff-text);color:var(--text);
+        font-size:18px;line-height:1.55;
+        -webkit-font-smoothing:antialiased;font-kerning:normal;
+        font-variant-numeric:tabular-nums lining-nums;
+        hyphens:manual;text-wrap:pretty;}
+  section+section{margin-top:120px}
+  h2{font-family:var(--ff-display);font-weight:700;color:var(--ink);
+     font-size:36px;line-height:1.1;letter-spacing:-0.01em;
+     padding-bottom:14px;margin-bottom:34px;position:relative}
+  h2::after{content:"";position:absolute;left:0;bottom:0;width:83px;height:3px;background:var(--ink)}
+  .lead{font-size:20px;line-height:1.6;color:var(--text);max-width:34em}
+  .job{display:grid;grid-template-columns:1fr auto;column-gap:24px}
+  .job+.job{margin-top:50px;padding-top:50px;border-top:1px solid var(--rule)}
+  .job h3{font-family:var(--ff-display);font-weight:700;color:var(--ink);
+          font-size:23px;line-height:1.25;letter-spacing:-0.005em}
+  .date{font-size:16px;line-height:1.25;color:var(--muted);white-space:nowrap;padding-top:5px;letter-spacing:.01em}
+  .org{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--muted);margin-top:6px}
+  .job p{grid-column:1/-1;margin-top:10px;max-width:38em}
+  .edu h3{font-family:var(--ff-display);font-weight:700;color:var(--ink);font-size:23px;line-height:1.25}
+  .edu .org{margin-top:6px}
+  ul{list-style:none}
+  li{position:relative;padding-left:26px}
+  li+li{margin-top:12px}
+  li::before{content:"";position:absolute;left:0;top:.78em;width:12px;height:2px;background:var(--ink)}
+</style>
+</head>
+<body>
+<div class="page">
+  <main class="main">
+    <section>
+      <h2>Peşəkar profil</h2>
+      <p class="lead">Kommersiya məhkəməsində iş təcrübəsi olan vəkil. Fiziki və hüquqi şəxslərə hüquqi yardım göstərir. MİR&nbsp;Academy Təhsil Mərkəzinin təsisçisi və rəhbəridir.</p>
+    </section>
+
+    <section>
+      <h2>İş təcrübəsi</h2>
+      <div class="job">
+        <h3>Vəkil</h3><span class="date">04.2024 – hazırda</span>
+        <div class="org">Azərbaycan Respublikasının Vəkillər Kollegiyası</div>
+        <p>Hüquqi xidmət müqavilələri əsasında fiziki və hüquqi şəxslərə hüquqi yardım göstərir.</p>
+      </div>
+      <div class="job">
+        <h3>Baş məsləhətçi</h3><span class="date">07.2023 – 04.2024</span>
+        <div class="org">Şirvan Kommersiya Məhkəməsi</div>
+        <p>Məhkəmənin işinin təkmilləşdirilməsi üçün təkliflər verib, qanun layihələrinin hazırlanmasında iştirak edib və inzibati işlərə nəzarət edib.</p>
+      </div>
+      <div class="job">
+        <h3>Hakim köməkçisi</h3><span class="date">07.2020 – 07.2023</span>
+        <div class="org">Şirvan Kommersiya Məhkəməsi</div>
+        <p>Məhkəmə qərarlarının layihələrini hazırlayıb.</p>
+      </div>
+      <div class="job">
+        <h3>Təcrübəçi</h3><span class="date">08.2018 – 07.2019</span>
+        <div class="org">Azərbaycan Respublikasının Baş Prokurorluğu</div>
+      </div>
+    </section>
+
+    <section class="edu">
+      <h2>Təhsil</h2>
+      <h3>Bakı Dövlət Universiteti</h3>
+      <div class="org">Hüquq fakültəsi</div>
+    </section>
+
+    <section>
+      <h2>Bacarıqlar</h2>
+      <ul>
+        <li>Hüquqi təhlil və araşdırma, qanunvericiliyin tətbiqi</li>
+        <li>Hüquqi sənədlərin və strategiyanın hazırlanması</li>
+        <li>Çarpaz sorğu, natiqlik və danışıqların aparılması</li>
+        <li>Analitik və tənqidi düşüncə, operativ qərarvermə</li>
+      </ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>
