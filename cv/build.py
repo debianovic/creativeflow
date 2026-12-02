@@ -8,7 +8,7 @@ DATA = {
   contact=[("Telefon","+994 51 626 66 26"),("E-poçt","mircelal-muradli@mail.ru"),
            ("Şəhər","Bakı, Azərbaycan"),("Instagram","@vekil_mircelal_muradli")],
   langs=[("Azərbaycan dili","Əla"),("Türk dili","Əla"),("İngilis dili","B2")],
-  profile="Azərbaycan Respublikası Vəkillər Kollegiyasının üzvü, Şirvan Kommersiya Məhkəməsində 4&nbsp;il iş təcrübəsi olmaqla, 7&nbsp;il hüquq stajı olan vəkil. Hüquqi xidmət müqavilələri əsasında fiziki və hüquqi şəxslərə hüquqi yardım göstərir. MİR&nbsp;Academy Təhsil Mərkəzinin təsisçisi və rəhbəridir.",
+  profile="Azərbaycan Respublikası Vəkillər Kollegiyasının üzvü, Şirvan Kommersiya Məhkəməsindəki 4&nbsp;illik iş təcrübəsi daxil olmaqla, 7&nbsp;illik hüquq stajına malik vəkil. Hüquqi xidmət müqavilələri əsasında fiziki və hüquqi şəxslərə hüquqi yardım göstərir. MİR&nbsp;Academy Təhsil Mərkəzinin təsisçisi və rəhbəridir.",
   jobs=[
    ("Təsisçi və rəhbər","09.2026 – hazırda","MİR Academy Təhsil Mərkəzi",
     "Təhsil mərkəzinin yaradılması, idarə olunması və fəaliyyətinin təşkili."),
