@@ -5,12 +5,15 @@
 <title>Mircəlal Muradlı — CV</title>
 <style>
   @page { size: 210mm 297mm; margin: 0; }
+  @font-face{font-family:"HN Local";src:local("Helvetica Now Text Bold"),local("HelveticaNowText-Bold"),url(fonts/helveticanowtext-bold-demo.ttf) format("truetype");font-weight:700;font-style:normal}
+  @font-face{font-family:"HN Local";src:local("Helvetica Now Text Black"),local("HelveticaNowText-Black"),url(fonts/helveticanowtext-black-demo.ttf) format("truetype");font-weight:900;font-style:normal}
   :root{
     --ink:#30313B;      /* sol paneldən götürülmüş tünd rəng */
     --text:#3D3E48;
     --muted:#7A7B86;
     --rule:#E3E3E8;
-    --ff-display:"Helvetica Now Display","HelveticaNowDisplay","FreeSans","Nimbus Sans","Helvetica Neue","Helvetica",Arial,sans-serif;
+    --ff-display:"HN Local","Helvetica Now Display","HelveticaNowDisplay","FreeSans","Nimbus Sans","Helvetica Neue","Helvetica",Arial,sans-serif;
+    --ff-bold:"HN Local","Helvetica Now Text","FreeSans","Helvetica",Arial,sans-serif;
     --ff-text:"Helvetica Now Text","HelveticaNowText","FreeSans","Nimbus Sans","Helvetica Neue","Helvetica",Arial,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -25,7 +28,7 @@
         font-variant-numeric:tabular-nums lining-nums;
         hyphens:manual;text-wrap:pretty;}
   section+section{margin-top:120px}
-  h2{font-family:var(--ff-display);font-weight:700;color:var(--ink);
+  h2{font-family:var(--ff-display);font-weight:900;color:var(--ink);
      font-size:36px;line-height:1.1;letter-spacing:-0.01em;
      padding-bottom:14px;margin-bottom:34px;position:relative}
   h2::after{content:"";position:absolute;left:0;bottom:0;width:83px;height:3px;background:var(--ink)}
@@ -35,7 +38,7 @@
   .job h3{font-family:var(--ff-display);font-weight:700;color:var(--ink);
           font-size:23px;line-height:1.25;letter-spacing:-0.005em}
   .date{font-size:16px;line-height:1.25;color:var(--muted);white-space:nowrap;padding-top:5px;letter-spacing:.01em}
-  .org{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--muted);margin-top:6px}
+  .org{grid-column:1/-1;font-family:var(--ff-bold);font-size:17px;font-weight:700;color:var(--muted);margin-top:6px}
   .job p{grid-column:1/-1;margin-top:10px;max-width:38em}
   .edu h3{font-family:var(--ff-display);font-weight:700;color:var(--ink);font-size:23px;line-height:1.25}
   .edu .org{margin-top:6px}
