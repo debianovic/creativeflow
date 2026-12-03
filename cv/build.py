@@ -2,20 +2,29 @@
 import html
 DATA = {
  "az": dict(
-  lang="az", title="Mircəlal Muradlı — CV", first="Mircəlal", last="Muradlı", role="Vəkil",
+  lang="az", title="Mircəlal Muradlı — CV", first="Mircəlal", last="Muradlı", role="Hüquqşünas",
   h_contact="Əlaqə", h_lang="Dil bilikləri", h_profile="Peşəkar profil", h_exp="İş təcrübəsi",
   h_edu="Təhsil", h_skills="Bacarıqlar",
   contact=[("Telefon","+994 51 626 66 26"),("E-poçt","mircelal-muradli@mail.ru"),
            ("Şəhər","Bakı, Azərbaycan"),("Instagram","@vekil_mircelal_muradli")],
-  langs=[("Azərbaycan dili","Əla"),("Türk dili","Əla"),("İngilis dili","B2")],
+  langs=[("Azərbaycan dili","Əla"),("Türk dili","Əla"),("İngilis dili","Əla")],
   profile="Azərbaycan Respublikası Vəkillər Kollegiyasının üzvü, Şirvan Kommersiya Məhkəməsindəki 4&nbsp;illik iş təcrübəsi daxil olmaqla, 7&nbsp;illik hüquq stajına malik vəkil. Hüquqi xidmət müqavilələri əsasında fiziki və hüquqi şəxslərə hüquqi yardım göstərir. MİR&nbsp;Academy Təhsil Mərkəzinin təsisçisi və rəhbəridir.",
   jobs=[
    ("Təsisçi və rəhbər","09.2026 – hazırda","MİR Academy Təhsil Mərkəzi",
     "Təhsil mərkəzinin yaradılması, idarə olunması və fəaliyyətinin təşkili."),
    ("Vəkil","04.2024 – hazırda","Azərbaycan Respublikasının Vəkillər Kollegiyası",
-    "Hüquqi xidmət müqavilələri əsasında fiziki və hüquqi şəxslərə keyfiyyətli hüquqi yardımın göstərilməsi."),
+    "Hüquqi xidmət müqavilələri əsasında fiziki və hüquqi şəxslərə, o cümlədən kommersiya şirkətlərinə keyfiyyətli hüquqi yardımın göstərilməsi. Kommersiya mübahisələri üzrə ixtisaslaşma: beynəlxalq praktikaya uyğun olaraq korporativ məsələlərin və kommersiya mübahisələrinin həlli.",
+    dict(label="Xidmət sahələri", grid=["Müqavilələrin hüquqi ekspertizası","Müqavilələrin hazırlanması",
+      "Müqavilə şərtləri üzrə danışıqlar","Hüquqi araşdırma və yoxlama (due diligence)",
+      "Hüquqi risklərin qiymətləndirilməsi","Qanunvericiliyə uyğunluğun təmin edilməsi",
+      "Hüquqi rəyin hazırlanması","Pretensiya və tələb işlərinin idarə edilməsi","Mübahisələrin həlli"])),
    ("Baş məsləhətçi","07.2023 – 04.2024","Şirvan Kommersiya Məhkəməsi",
-    "Məhkəmənin işinin təkmilləşdirilməsi istiqamətində təkliflərin verilməsi, qanun layihələrinin hazırlanmasında fəal iştirak, inzibati işlərə nəzarət."),
+    None, dict(bullets=[
+      "Məhkəmənin işinin təkmilləşdirilməsi istiqamətində təkliflərin verilməsi",
+      "Qanun layihələrinin hazırlanmasında fəal iştirak, inzibati işlərə nəzarət",
+      "Məhkəmədə keçirilən iclasların, müşavirələrin, yığıncaqların və seminarların təşkili, protokollarının aparılması və qərarlarının icrasının təmin edilməsi",
+      "Məhkəmə sədrinin şəxsi nəzarətində olan işlərin və müraciətlərin gedişatı və həlli barədə sədrə məruzə edilməsi",
+      "Məhkəmə sədrinin tədbirlərdə iştirakı ilə bağlı təşkilati məsələlərin həlli, məlumatların toplanması və çıxışlarının hazırlanması"])),
    ("Hakim köməkçisi","07.2020 – 07.2023","Şirvan Kommersiya Məhkəməsi",
     "Məhkəmə qərarlarının layihələrinin hazırlanması."),
    ("Təcrübəçi","08.2018 – 07.2019","Azərbaycan Respublikasının Baş Prokurorluğu",None)],
@@ -26,20 +35,28 @@ DATA = {
           "Natiqlik, çarpaz sorğu və danışıqların aparılması",
           "Analitik və tənqidi düşüncə, operativ qərarvermə"]),
  "en": dict(
-  lang="en-GB", title="Mirjalal Muradli — CV", first="Mirjalal", last="Muradli", role="Lawyer",
+  lang="en-GB", title="Mirjalal Muradli — CV", first="Mirjalal", last="Muradli", role="Legal Counsel",
   h_contact="Contact", h_lang="Languages", h_profile="Profile", h_exp="Experience",
   h_edu="Education", h_skills="Skills",
   contact=[("Phone","+994 51 626 66 26"),("Email","mircelal-muradli@mail.ru"),
            ("Location","Baku, Azerbaijan"),("Instagram","@vekil_mircelal_muradli")],
-  langs=[("Azerbaijani","Native"),("Turkish","Fluent"),("English","B2")],
+  langs=[("Azerbaijani","Fluent"),("Turkish","Fluent"),("English","Fluent")],
   profile="Lawyer and member of the Bar Association of the Republic of Azerbaijan with seven years’ legal experience, including four years at the Shirvan Commercial Court. Provides legal assistance to individuals and legal entities under legal services agreements. Founder and Head of MIR&nbsp;Academy Education Centre.",
   jobs=[
    ("Founder &amp; Head","Sep 2026 – Present","MIR Academy Education Centre",
     "Established the centre; responsible for its management and the organisation of its activities."),
    ("Lawyer","Apr 2024 – Present","Bar Association of the Republic of Azerbaijan",
-    "Provide high-quality legal assistance to individuals and legal entities under legal services agreements."),
+    "Provide high-quality legal assistance to individuals, legal entities and commercial companies under legal services agreements. Specialise in commercial disputes, resolving corporate matters and commercial disputes in line with international practice.",
+    dict(label="Practice areas", grid=["Contract Review","Contract Drafting","Contract Negotiation",
+      "Legal Due Diligence","Risk Assessment","Legal Compliance",
+      "Legal Opinions","Claims Management","Dispute Resolution"])),
    ("Chief Consultant","Jul 2023 – Apr 2024","Shirvan Commercial Court",
-    "Proposed measures to improve the court’s operations, took an active part in drafting legislation and supervised administrative matters."),
+    None, dict(bullets=[
+      "Proposed measures to improve the court’s operations",
+      "Took an active part in drafting legislation; supervised administrative matters",
+      "Organised court meetings, conferences, assemblies and seminars, ensuring minutes were kept and decisions implemented",
+      "Reported to the Court Chairman on the progress and resolution of cases and petitions under the Chairman’s personal supervision",
+      "Handled organisational matters, gathered information and prepared speeches for the Court Chairman’s participation in events"])),
    ("Judge’s Assistant","Jul 2020 – Jul 2023","Shirvan Commercial Court",
     "Drafted court decisions."),
    ("Intern","Aug 2018 – Jul 2019","Prosecutor General’s Office of the Republic of Azerbaijan",None)],
@@ -57,9 +74,14 @@ def page(d):
     c = "".join(f'<div class="ci"><div class="cl">{l}</div><div class="cv">{v}</div></div>' for l,v in d["contact"])
     lg = "".join(f'<div class="lr"><span>{l}</span><span>{v}</span></div>' for l,v in d["langs"])
     jobs = ""
-    for t,dt,org,desc in d["jobs"]:
-        jobs += f'<div class="job"><h3>{t}</h3><span class="date">{dt}</span><div class="org">{org}</div>' + (f'<p>{desc}</p>' if desc else '') + '</div>'
-        jobs = jobs.replace("MİR Academy", "MİR&nbsp;Academy").replace("MIR Academy", "MIR&nbsp;Academy")
+    for t,dt,org,desc,*extra in d["jobs"]:
+        x = extra[0] if extra else {}
+        jobs += f'<div class="job"><h3>{t}</h3><span class="date">{dt}</span><div class="org">{org}</div>'
+        if desc: jobs += f'<p>{desc}</p>'
+        if x.get("bullets"): jobs += '<ul class="duties">' + "".join(f"<li>{b}</li>" for b in x["bullets"]) + '</ul>'
+        if x.get("grid"): jobs += f'<div class="areas"><div class="al">{x["label"]}</div><ul>' + "".join(f"<li>{g}</li>" for g in x["grid"]) + '</ul></div>'
+        jobs += '</div>'
+    jobs = jobs.replace("MİR Academy", "MİR&nbsp;Academy").replace("MIR Academy", "MIR&nbsp;Academy")
     e = d["edu"]
     sk = "".join(f"<li>{s}</li>" for s in d["skills"])
     return f'''<!doctype html>

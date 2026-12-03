@@ -25,20 +25,27 @@ html,body{background:#fff}
 .lr{display:flex;justify-content:space-between;font-size:24px;line-height:1}
 .langs .lr:nth-of-type(1){top:1716px}.langs .lr:nth-of-type(2){top:1773px}.langs .lr:nth-of-type(3){top:1830px}
 /* ---------- main ---------- */
-.main{position:absolute;left:497px;top:0;right:0;bottom:0;padding:104px 76px 112px 72px;
+.main{position:absolute;left:497px;top:0;right:0;bottom:0;padding:84px 76px 84px 72px;
  display:flex;flex-direction:column;justify-content:space-between;
- font-family:var(--ff-text);color:var(--text);font-size:18px;line-height:1.55;hyphens:manual;text-wrap:pretty}
+ font-family:var(--ff-text);color:var(--text);font-size:16.5px;line-height:1.48;hyphens:manual;text-wrap:pretty}
 .main h2{font-family:var(--ff-bold);font-weight:700;color:var(--ink);font-size:34px;line-height:1;letter-spacing:-.005em;
- padding-bottom:20px;margin-bottom:32px;position:relative}
+ padding-bottom:18px;margin-bottom:26px;position:relative}
 .main h2::after{content:"";position:absolute;left:0;bottom:0;width:83px;height:3px;background:var(--ink)}
-.lead{font-size:19px;line-height:1.6;max-width:36em}
+.lead{font-size:17.5px;line-height:1.55;max-width:36em}
 .job{display:grid;grid-template-columns:1fr auto;column-gap:24px}
-.job+.job{margin-top:26px;padding-top:26px;border-top:1px solid var(--rule)}
-.job h3{font-family:var(--ff-bold);font-weight:700;color:var(--ink);font-size:23px;line-height:1.25}
+.job+.job{margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)}
+.job h3{font-family:var(--ff-bold);font-weight:700;color:var(--ink);font-size:21px;line-height:1.25}
 .date{font-size:16px;line-height:1.25;color:var(--muted);white-space:nowrap;padding-top:5px;letter-spacing:.01em}
-.org{grid-column:1/-1;font-family:var(--ff-bold);font-size:17px;font-weight:700;color:var(--muted);margin-top:6px}
-.job p{grid-column:1/-1;margin-top:8px;max-width:38em}
+.org{grid-column:1/-1;font-family:var(--ff-bold);font-size:16px;font-weight:700;color:var(--muted);margin-top:6px}
+.job p{grid-column:1/-1;margin-top:6px;max-width:38em}
 ul{list-style:none}
-li{position:relative;padding-left:26px}
-li+li{margin-top:10px}
-li::before{content:"";position:absolute;left:0;top:.78em;width:12px;height:2px;background:var(--ink)}
+li{position:relative;padding-left:22px}
+li+li{margin-top:6px}
+li::before{content:"";position:absolute;left:0;top:.78em;width:10px;height:2px;background:var(--ink)}
+/* duties & practice areas */
+.job .duties{grid-column:1/-1;margin-top:8px;max-width:40em}
+.job .areas{grid-column:1/-1;margin-top:8px}
+.duties li+li{margin-top:3px}
+.areas .al{font-family:var(--ff-bold);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+.areas ul{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:4px}
+.areas li+li{margin-top:0}

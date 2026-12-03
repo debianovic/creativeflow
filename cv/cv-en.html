@@ -26,34 +26,41 @@ html,body{background:#fff}
 .lr{display:flex;justify-content:space-between;font-size:24px;line-height:1}
 .langs .lr:nth-of-type(1){top:1716px}.langs .lr:nth-of-type(2){top:1773px}.langs .lr:nth-of-type(3){top:1830px}
 /* ---------- main ---------- */
-.main{position:absolute;left:497px;top:0;right:0;bottom:0;padding:104px 76px 112px 72px;
+.main{position:absolute;left:497px;top:0;right:0;bottom:0;padding:84px 76px 84px 72px;
  display:flex;flex-direction:column;justify-content:space-between;
- font-family:var(--ff-text);color:var(--text);font-size:18px;line-height:1.55;hyphens:manual;text-wrap:pretty}
+ font-family:var(--ff-text);color:var(--text);font-size:16.5px;line-height:1.48;hyphens:manual;text-wrap:pretty}
 .main h2{font-family:var(--ff-bold);font-weight:700;color:var(--ink);font-size:34px;line-height:1;letter-spacing:-.005em;
- padding-bottom:20px;margin-bottom:32px;position:relative}
+ padding-bottom:18px;margin-bottom:26px;position:relative}
 .main h2::after{content:"";position:absolute;left:0;bottom:0;width:83px;height:3px;background:var(--ink)}
-.lead{font-size:19px;line-height:1.6;max-width:36em}
+.lead{font-size:17.5px;line-height:1.55;max-width:36em}
 .job{display:grid;grid-template-columns:1fr auto;column-gap:24px}
-.job+.job{margin-top:26px;padding-top:26px;border-top:1px solid var(--rule)}
-.job h3{font-family:var(--ff-bold);font-weight:700;color:var(--ink);font-size:23px;line-height:1.25}
+.job+.job{margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)}
+.job h3{font-family:var(--ff-bold);font-weight:700;color:var(--ink);font-size:21px;line-height:1.25}
 .date{font-size:16px;line-height:1.25;color:var(--muted);white-space:nowrap;padding-top:5px;letter-spacing:.01em}
-.org{grid-column:1/-1;font-family:var(--ff-bold);font-size:17px;font-weight:700;color:var(--muted);margin-top:6px}
-.job p{grid-column:1/-1;margin-top:8px;max-width:38em}
+.org{grid-column:1/-1;font-family:var(--ff-bold);font-size:16px;font-weight:700;color:var(--muted);margin-top:6px}
+.job p{grid-column:1/-1;margin-top:6px;max-width:38em}
 ul{list-style:none}
-li{position:relative;padding-left:26px}
-li+li{margin-top:10px}
-li::before{content:"";position:absolute;left:0;top:.78em;width:12px;height:2px;background:var(--ink)}
+li{position:relative;padding-left:22px}
+li+li{margin-top:6px}
+li::before{content:"";position:absolute;left:0;top:.78em;width:10px;height:2px;background:var(--ink)}
+/* duties & practice areas */
+.job .duties{grid-column:1/-1;margin-top:8px;max-width:40em}
+.job .areas{grid-column:1/-1;margin-top:8px}
+.duties li+li{margin-top:3px}
+.areas .al{font-family:var(--ff-bold);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px}
+.areas ul{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;row-gap:4px}
+.areas li+li{margin-top:0}
 </style></head>
 <body><div class="page">
 <aside class="side">
   <img class="photo" src="photo.jpg" alt="">
-  <div class="name"><h1>Mirjalal<br>Muradli</h1><div class="role">Lawyer</div></div>
+  <div class="name"><h1>Mirjalal<br>Muradli</h1><div class="role">Legal Counsel</div></div>
   <section class="contact"><h2>Contact</h2><div class="ci"><div class="cl">Phone</div><div class="cv">+994 51 626 66 26</div></div><div class="ci"><div class="cl">Email</div><div class="cv">mircelal-muradli@mail.ru</div></div><div class="ci"><div class="cl">Location</div><div class="cv">Baku, Azerbaijan</div></div><div class="ci"><div class="cl">Instagram</div><div class="cv">@vekil_mircelal_muradli</div></div></section>
-  <section class="langs"><h2>Languages</h2><div class="lr"><span>Azerbaijani</span><span>Native</span></div><div class="lr"><span>Turkish</span><span>Fluent</span></div><div class="lr"><span>English</span><span>B2</span></div></section>
+  <section class="langs"><h2>Languages</h2><div class="lr"><span>Azerbaijani</span><span>Fluent</span></div><div class="lr"><span>Turkish</span><span>Fluent</span></div><div class="lr"><span>English</span><span>Fluent</span></div></section>
 </aside>
 <main class="main">
   <section><h2>Profile</h2><p class="lead">Lawyer and member of the Bar Association of the Republic of Azerbaijan with seven years’ legal experience, including four years at the Shirvan Commercial Court. Provides legal assistance to individuals and legal entities under legal services agreements. Founder and Head of MIR&nbsp;Academy Education Centre.</p></section>
-  <section><h2>Experience</h2><div class="job"><h3>Founder &amp; Head</h3><span class="date">Sep 2026 – Present</span><div class="org">MIR&nbsp;Academy Education Centre</div><p>Established the centre; responsible for its management and the organisation of its activities.</p></div><div class="job"><h3>Lawyer</h3><span class="date">Apr 2024 – Present</span><div class="org">Bar Association of the Republic of Azerbaijan</div><p>Provide high-quality legal assistance to individuals and legal entities under legal services agreements.</p></div><div class="job"><h3>Chief Consultant</h3><span class="date">Jul 2023 – Apr 2024</span><div class="org">Shirvan Commercial Court</div><p>Proposed measures to improve the court’s operations, took an active part in drafting legislation and supervised administrative matters.</p></div><div class="job"><h3>Judge’s Assistant</h3><span class="date">Jul 2020 – Jul 2023</span><div class="org">Shirvan Commercial Court</div><p>Drafted court decisions.</p></div><div class="job"><h3>Intern</h3><span class="date">Aug 2018 – Jul 2019</span><div class="org">Prosecutor General’s Office of the Republic of Azerbaijan</div></div></section>
+  <section><h2>Experience</h2><div class="job"><h3>Founder &amp; Head</h3><span class="date">Sep 2026 – Present</span><div class="org">MIR&nbsp;Academy Education Centre</div><p>Established the centre; responsible for its management and the organisation of its activities.</p></div><div class="job"><h3>Lawyer</h3><span class="date">Apr 2024 – Present</span><div class="org">Bar Association of the Republic of Azerbaijan</div><p>Provide high-quality legal assistance to individuals, legal entities and commercial companies under legal services agreements. Specialise in commercial disputes, resolving corporate matters and commercial disputes in line with international practice.</p><div class="areas"><div class="al">Practice areas</div><ul><li>Contract Review</li><li>Contract Drafting</li><li>Contract Negotiation</li><li>Legal Due Diligence</li><li>Risk Assessment</li><li>Legal Compliance</li><li>Legal Opinions</li><li>Claims Management</li><li>Dispute Resolution</li></ul></div></div><div class="job"><h3>Chief Consultant</h3><span class="date">Jul 2023 – Apr 2024</span><div class="org">Shirvan Commercial Court</div><ul class="duties"><li>Proposed measures to improve the court’s operations</li><li>Took an active part in drafting legislation; supervised administrative matters</li><li>Organised court meetings, conferences, assemblies and seminars, ensuring minutes were kept and decisions implemented</li><li>Reported to the Court Chairman on the progress and resolution of cases and petitions under the Chairman’s personal supervision</li><li>Handled organisational matters, gathered information and prepared speeches for the Court Chairman’s participation in events</li></ul></div><div class="job"><h3>Judge’s Assistant</h3><span class="date">Jul 2020 – Jul 2023</span><div class="org">Shirvan Commercial Court</div><p>Drafted court decisions.</p></div><div class="job"><h3>Intern</h3><span class="date">Aug 2018 – Jul 2019</span><div class="org">Prosecutor General’s Office of the Republic of Azerbaijan</div></div></section>
   <section><h2>Education</h2><div class="job"><h3>Baku State University</h3><span class="date">2015 – 2019</span><div class="org">Faculty of Law</div></div></section>
   <section><h2>Skills</h2><ul><li>Legal analysis and legal research</li><li>In-depth knowledge of legislation and case law</li><li>Drafting legal documents and building legal strategy</li><li>Public speaking, cross-examination and negotiation</li><li>Analytical and critical thinking, prompt decision-making</li></ul></section>
 </main>
